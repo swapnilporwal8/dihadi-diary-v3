@@ -433,6 +433,23 @@ body.shell { overflow: auto; }
 .gd-tab td, .gd-tab th { border: 1px solid var(--line); padding: 5px 7px; text-align: left; }
 .lgv { display: flex; gap: 8px; }
 .instbtn { display: none !important; }
+.dbox { grid-column: 1 / -1; margin-top: 6px; background: #fff7f6; border: 1.5px solid var(--stamp-r); border-radius: 8px; padding: 8px 10px; display: grid; gap: 8px; font-size: 14.5px; line-height: 1.5; }
+.dbox .who { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; }
+.dbox .who b { font-weight: 600; color: var(--muted); }
+.dbox .vrow input { height: 44px; font-size: 15px; }
+.dbox .row2 button { min-height: 44px; font-size: 14.5px; padding: 0 10px; }
+.dnote { font-size: 13.5px; color: var(--muted); }
+.amend { grid-column: 1 / -1; font-size: 12.5px; color: var(--muted); }
+.paycard { border: 1.5px solid var(--marigold); background: #fffaf0; border-radius: 8px; padding: 10px; margin: 8px 0; display: grid; gap: 8px; font-size: 15px; }
+.payhist { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.paybox { margin-top: 8px; display: grid; gap: 6px; }
+.paybox .vrow input { height: 44px; font-size: 15px; }
+.paybox .yesb { flex: 0 0 auto; padding: 0 12px; }
+.dest { display: flex; flex-wrap: wrap; gap: 8px; }
+.dest button { min-height: 42px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #b8c1cf; background: #fff; font-size: 14.5px; font-weight: 600; }
+.dest button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.howto { margin: 0; padding-left: 20px; font-size: 14.5px; line-height: 1.55; display: grid; gap: 4px; }
+.pdfmsg { font-size: 13.5px; color: var(--muted); min-height: 18px; }
 .vlchip { display: inline-flex; align-items: center; gap: 3px; padding: 0 9px !important; min-width: 0 !important; }
 .vlchip svg { pointer-events: none; } .vlchip span { pointer-events: none; }
 .top-actions { flex: none; } .top .brand > div:last-child { min-width: 0; }
@@ -957,6 +974,8 @@ function verify(w, fmtHi = (d) => d, fmtEn = (d) => d) {
     else if (ev.type === 'confirmed' && expect.has(ev.entryId)) expect.get(ev.entryId).status = 'verified';
     else if (ev.type === 'disputed' && expect.has(ev.entryId)) expect.get(ev.entryId).status = 'disputed';
     else if (ev.type === 'deleted') expect.delete(ev.entryId);
+    // an agreed change (dispute settled, payment applied) is logged, so it is not tampering
+    else if (ev.type === 'amended' && expect.has(ev.entryId)) { const x = expect.get(ev.entryId); x.snap = { ...x.snap, ...((ev.data && ev.data.set) || {}) }; }
   }
   const dateOf = (e) => (e && e.date) || '';
   const H = (d) => (d ? fmtHi(d) : ''), E = (d) => (d ? fmtEn(d) : '');
@@ -1425,7 +1444,35 @@ function contractorRespond(w, entryId, text, opts = {}) {
 
 const integrity = (w) => { L.ensure(w); return L.verify(w, dateHi, dateEn); };
 
-module.exports = { handle, contractorRespond, classifyReply, integrity, cleanLocation, sameName, summary, knownContractors, due, todayISO, dateHi, dateEn, workDaysLastYear, rs };
+// Change an entry's amounts with a reason, never silently: the change goes into the hash chain.
+function amendEntry(w, entryId, set, meta = {}) {
+  L.ensure(w);
+  const e = w.entries.find((x) => x.id === entryId);
+  if (!e) return null;
+  const clean = {};
+  for (const f of ['agreed', 'paid', 'advance']) if (set && set[f] != null && Number.isFinite(Number(set[f]))) clean[f] = Math.max(0, Math.round(Number(set[f])));
+  if (!Object.keys(clean).length) return null;
+  const before = {};
+  for (const f of Object.keys(clean)) before[f] = e[f] == null ? null : e[f];
+  Object.assign(e, clean);
+  L.append(w, 'amended', e.id, { set: clean, before, reason: meta.reason || null, by: meta.by || null, ref: meta.ref || null }, meta.at);
+  return e;
+}
+// What the contractor's disagreement says the numbers should be: "नहीं, 600 तय था" -> { agreed: 600 }
+function contractorClaim(e) {
+  const reply = e && (e.disputeReply || e.contractorReply);
+  if (!reply) return null;
+  const p = P.parseWork(reply);
+  const n = P.tokenize(reply).map((t) => t.n);
+  const set = {};
+  if (p.agreed != null && p.agreed !== e.agreed) set.agreed = p.agreed;
+  if (p.paid != null && p.paid !== (e.paid || 0)) set.paid = p.paid;
+  if (!Object.keys(set).length && n.some((x) => ['pure', 'pura', 'puri', 'sab', 'sare', 'full', 'all'].includes(x))) set.paid = Math.max(0, (e.agreed || 0) - (e.advance || 0));
+  return Object.keys(set).length ? set : null;
+}
+const historyOf = (w, entryId) => (w.log || []).filter((ev) => ev.entryId === entryId).map((ev) => ({ type: ev.type, at: ev.at, data: ev.data }));
+
+module.exports = { amendEntry, contractorClaim, historyOf, handle, contractorRespond, classifyReply, integrity, cleanLocation, sameName, summary, knownContractors, due, todayISO, dateHi, dateEn, workDaysLastYear, rs };
 
 window.__dihadi['dialog']=module.exports;})();
 (function(){
@@ -1498,7 +1545,7 @@ window.__dihadi.voice = { spokenCode, spokenDigits, bestGuess };
     const uid = (p) => p + now().toString(36) + Math.floor(rand() * 1e6).toString(36);
 
     let db;
-    const load = () => { try { db = JSON.parse(storage.getItem(KEY)); } catch (e) { db = null; } if (!db || db.v !== 3) { db = seed(); save(); } return db; };
+    const load = () => { try { db = JSON.parse(storage.getItem(KEY)); } catch (e) { db = null; } if (!db || db.v !== 3) { db = seed(); save(); } if (!db.payments) db.payments = []; return db; };
     const save = () => { try { storage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* storage full or blocked */ } markDirty(); };
     const fresh = () => load(); // read again: the other phone may have written
 
@@ -1557,7 +1604,7 @@ window.__dihadi.voice = { spokenCode, spokenDigits, bestGuess };
         return { ...r, ...l, state: st, entries: listMerge(b.entries, l.entries, r.entries), notifications: listMerge(b.notifications, l.notifications, r.notifications), links: pick(b.links, l.links, r.links) || r.links, historicDays: pick(b.historicDays, l.historicDays, r.historicDays), log: w.log };
       };
       const diariesMerge = (b = {}, l = {}, r = {}) => { const out = {}; for (const k of new Set([...Object.keys(b), ...Object.keys(l), ...Object.keys(r)])) { const B = b[k], Lx = l[k], R = r[k]; const both = Lx && R && S(Lx) !== S(B) && S(R) !== S(B) && S(Lx) !== S(R); const v = both ? diaryMerge(B, Lx, R) : pick(B, Lx, R); if (v !== undefined) out[k] = v; } return out; };
-      const out = { ...theirs, v: theirs.v || mine.v, users: mapMerge(base.users, mine.users, theirs.users), diaries: diariesMerge(base.diaries, mine.diaries, theirs.diaries), links: listMerge(base.links, mine.links, theirs.links), reminders: listMerge(base.reminders, mine.reminders, theirs.reminders) };
+      const out = { ...theirs, v: theirs.v || mine.v, users: mapMerge(base.users, mine.users, theirs.users), diaries: diariesMerge(base.diaries, mine.diaries, theirs.diaries), links: listMerge(base.links, mine.links, theirs.links), reminders: listMerge(base.reminders, mine.reminders, theirs.reminders), payments: listMerge(base.payments, mine.payments, theirs.payments) };
       return { db: out, conflicts };
     }
     async function pull() {
@@ -1850,7 +1897,8 @@ window.__dihadi.voice = { spokenCode, spokenDigits, bestGuess };
         const owed = es.reduce((t, e) => t + e.due, 0);
         const unpaid = es.filter((e) => e.due > 0).map((e) => e.date).sort();
         const cycle = link && link.terms ? link.terms.cycle : 'daily';
-        return { name, link, entries: es, owed, cycle, overdue: overdueOf(es, cycle), ...dayCount(es), confirmedOwed: es.filter((e) => e.status === 'verified').reduce((t, e) => t + e.due, 0), since: unpaid[0] || null, sinceHi: unpaid[0] ? D.dateHi(unpaid[0]) : null };
+        for (const e of es) { if (e.status === 'disputed' || e.disputeReply) { e.claim = D.contractorClaim(e); } e.amends = D.historyOf(w, e.id).filter((x) => x.type === 'amended'); }
+        return { name, link, entries: es, owed, cycle, payments: link ? paymentsFor(workerId, link.contractorId).map((p) => ({ ...p, atHi: D.dateHi(String(p.at).slice(0, 10)) })) : [], overdue: overdueOf(es, cycle), ...dayCount(es), confirmedOwed: es.filter((e) => e.status === 'verified').reduce((t, e) => t + e.due, 0), since: unpaid[0] || null, sinceHi: unpaid[0] ? D.dateHi(unpaid[0]) : null };
       }).sort((a, b) => b.owed - a.owed);
       const v = D.integrity(w);
       return { links, accounts, totalOwed: accounts.reduce((t, a) => t + a.owed, 0), workDays: D.workDaysLastYear(w), integrity: { ok: v.ok, code: v.code } };
@@ -1863,19 +1911,21 @@ window.__dihadi.voice = { spokenCode, spokenDigits, bestGuess };
       const requests = db.links.filter((l) => l.contractorId === contractorId && l.status === 'pending' && l.by !== 'contractor')
         .map((l) => ({ ...l, worker: view(user(l.workerId)), oldEntries: unlinkedFor(l.workerId, c.name).length }));
       const active = db.links.filter((l) => l.contractorId === contractorId && l.status === 'active');
-      const inbox = [], workers = [];
+      const inbox = [], workers = [], proposals = [];
       for (const l of active) {
         const w = db.diaries[l.workerId];
         const mine = w.entries.filter((e) => e.contractorId === contractorId).map((e) => ({ ...e, due: due(e), dateHi: D.dateHi(e.date), workerId: l.workerId, worker: w.name, code: L.short(L.entryHash(w, e.id)) }));
         for (const e of mine) if (e.status === 'worker') inbox.push(e);
+        for (const e of mine) if (e.proposal && e.proposal.status === 'pending') proposals.push({ ...e, claim: D.contractorClaim(e) });
         const verified = mine.filter((e) => e.status === 'verified');
-        workers.push({ link: l, worker: view(user(l.workerId)), entries: mine.sort((a, b) => (a.date < b.date ? 1 : -1)), ...dayCount(mine), overdue: overdueOf(mine, l.terms ? l.terms.cycle : 'daily'),
+        workers.push({ link: l, worker: view(user(l.workerId)), entries: mine.sort((a, b) => (a.date < b.date ? 1 : -1)), ...dayCount(mine), payments: paymentsFor(l.workerId, contractorId).map((p) => ({ ...p, atHi: D.dateHi(String(p.at).slice(0, 10)) })), overdue: overdueOf(mine, l.terms ? l.terms.cycle : 'daily'),
           owed: verified.reduce((t, e) => t + e.due, 0), pending: mine.filter((e) => e.status === 'worker').length, disputed: mine.filter((e) => e.status === 'disputed').length });
       }
       const sent = db.links.filter((l) => l.contractorId === contractorId && l.status === 'pending' && l.by === 'contractor').map((l) => ({ ...l, worker: view(user(l.workerId)) }));
       const reminders = db.reminders.filter((r) => r.contractorId === contractorId && !r.seenAt).map((r) => ({ ...r, worker: view(user(r.workerId)) }));
       inbox.sort((a, b) => (a.date < b.date ? 1 : -1));
-      return { me: view(c), requests, sent, inbox, reminders, workers: workers.sort((a, b) => b.owed - a.owed), totalOwed: workers.reduce((t, x) => t + x.owed, 0), totalOverdue: workers.reduce((t, x) => t + x.overdue.amount, 0) };
+      const payDisputes = db.payments.filter((p) => p.contractorId === contractorId && p.status === 'disputed' && !p.seenAt).map((p) => ({ ...p, worker: view(user(p.workerId)), atHi: D.dateHi(String(p.at).slice(0, 10)) }));
+      return { me: view(c), proposals, payDisputes, requests, sent, inbox, reminders, workers: workers.sort((a, b) => b.owed - a.owed), totalOwed: workers.reduce((t, x) => t + x.owed, 0), totalOverdue: workers.reduce((t, x) => t + x.overdue.amount, 0) };
     }
 
     function respond(contractorId, workerId, entryId, text) {
@@ -1887,6 +1937,90 @@ window.__dihadi.voice = { spokenCode, spokenDigits, bestGuess };
       save();
       return out;
     }
+
+    // ---------- settling a dispute ----------
+    // The contractor said "no, 600 was agreed". The worker can accept his version, keep his own,
+    // or offer another amount that the contractor accepts or refuses. Every change is in the hash chain.
+    function resolveDispute(workerId, entryId, action, amountIn) {
+      fresh();
+      const w = db.diaries[workerId], e = w && w.entries.find((x) => x.id === entryId);
+      if (!e || e.status !== 'disputed') return { error: 'entry', hi: 'यह एंट्री विवाद में नहीं है।', en: 'This entry is not in dispute.' };
+      if (!e.disputeReply) e.disputeReply = e.contractorReply || null;
+      const claim = D.contractorClaim(e);
+      if (action === 'accept') {
+        if (claim) D.amendEntry(w, e.id, claim, { reason: 'मज़दूर ने ठेकेदार की बात मानी · worker accepted contractor', by: 'worker' });
+        e.status = 'verified'; e.contractorReply = 'विवाद सुलझा: मज़दूर ने ठेकेदार की बात मानी'; e.confirmedAt = iso(); e.proposal = null; e.stance = null;
+        L.append(w, 'confirmed', e.id, { reply: e.contractorReply, entryHash: L.entryHash(w, e.id) }, e.confirmedAt);
+        save();
+        return { ok: true, hi: `ठीक है, ठेकेदार की बात मान ली। ${D.dateHi(e.date)} की एंट्री अब पक्की है: तय ${e.agreed}, मिला ${(e.paid || 0) + (e.advance || 0)}।`, en: 'Accepted the contractor\'s version; the entry is now confirmed.' };
+      }
+      if (action === 'keep') {
+        e.stance = 'kept'; e.stanceAt = iso(); save();
+        return { ok: true, hi: 'आपकी बात दर्ज है। ठेकेदार न मानें तो शिकायत पत्र में यह विवाद पूरे ब्योरे के साथ जाएगा।', en: 'Your version stands; it goes into the complaint letter with both sides.' };
+      }
+      if (action === 'counter') {
+        const amt = Math.round(Number(amountIn));
+        if (!(amt >= 0 && amt <= 100000)) return { error: 'amount', hi: 'रकम बोलिए या लिखिए, जैसे 650।', en: 'Say or type an amount, e.g. 650.' };
+        const field = claim && claim.paid != null && claim.agreed == null ? 'paid' : 'agreed';
+        e.proposal = { by: 'worker', set: { [field]: amt }, at: iso(), status: 'pending' };
+        save();
+        return { ok: true, hi: `आपका प्रस्ताव (${field === 'paid' ? 'मिला' : 'तय'} ₹${amt}) ठेकेदार को भेज दिया।`, en: `Your offer (${field} Rs ${amt}) was sent to the contractor.` };
+      }
+      return { error: 'action' };
+    }
+    function answerProposal(contractorId, workerId, entryId, accept) {
+      fresh();
+      const w = db.diaries[workerId], e = w && w.entries.find((x) => x.id === entryId);
+      if (!e || e.contractorId !== contractorId || !e.proposal || e.proposal.status !== 'pending') return { error: 'entry', hi: 'यह प्रस्ताव अब नहीं है।', en: 'No pending offer.' };
+      const c = user(contractorId);
+      if (accept) {
+        D.amendEntry(w, e.id, e.proposal.set, { reason: 'ठेकेदार ने मज़दूर का प्रस्ताव माना · contractor accepted worker offer', by: 'contractor' });
+        e.proposal.status = 'accepted'; e.status = 'verified'; e.contractorReply = 'विवाद सुलझा: ठेकेदार ने मज़दूर का प्रस्ताव माना'; e.confirmedAt = iso();
+        L.append(w, 'confirmed', e.id, { reply: e.contractorReply, entryHash: L.entryHash(w, e.id) }, e.confirmedAt);
+        w.notifications.push({ id: uid('n'), hi: `${c.name} ठेकेदार ने ${D.dateHi(e.date)} वाला आपका प्रस्ताव मान लिया। विवाद सुलझ गया।`, en: `${c.name} accepted your offer for ${D.dateEn(e.date)}. Dispute settled.` });
+      } else {
+        e.proposal.status = 'rejected'; e.proposal.answeredAt = iso();
+        w.notifications.push({ id: uid('n'), hi: `${c.name} ठेकेदार ने ${D.dateHi(e.date)} वाला प्रस्ताव नहीं माना। आप शिकायत पत्र भेज सकते हैं।`, en: `${c.name} refused your offer for ${D.dateEn(e.date)}.` });
+      }
+      save();
+      return { ok: true, status: e.proposal.status };
+    }
+
+    // ---------- payments the contractor records, the worker confirms ----------
+    function recordPayment(contractorId, workerId, amountIn, sign) {
+      fresh();
+      const amount = Math.round(Number(amountIn));
+      if (!(amount >= 1 && amount <= 500000)) return { error: 'amount', hi: 'रकम लिखिए या बोलिए, जैसे 2000।', en: 'Enter the amount paid.' };
+      const l = db.links.find((x) => x.workerId === workerId && x.contractorId === contractorId && x.status === 'active');
+      if (!l) return { error: 'link', hi: 'यह मज़दूर आपसे जुड़ा नहीं है।', en: 'This worker is not linked to you.' };
+      const c = user(contractorId);
+      const p = { id: uid('p'), workerId, contractorId, amount, at: iso(), status: 'pending', said: sign && sign.said ? clean(sign.said, 120) : null, via: sign && sign.via === 'voice' ? 'voice' : 'tap' };
+      db.payments.push(p);
+      db.diaries[workerId].notifications.push({ id: uid('n'), hi: `${c.name} ठेकेदार कहते हैं उन्होंने ₹${amount} दिए। मिले हों तो "हिसाब" में हाँ कीजिए।`, en: `${c.name} says he paid Rs ${amount}. Confirm under "Hisaab" if you received it.` });
+      save();
+      return { ok: true, payment: p, hi: `₹${amount} का भुगतान दर्ज हुआ। मज़दूर के हाँ कहते ही बकाया घट जाएगा।`, en: `Payment of Rs ${amount} recorded; dues drop when the worker confirms.` };
+    }
+    function answerPayment(workerId, payId, accept) {
+      fresh();
+      const p = db.payments.find((x) => x.id === payId && x.workerId === workerId && x.status === 'pending');
+      if (!p) return { error: 'payment' };
+      const w = db.diaries[workerId];
+      p.answeredAt = iso();
+      if (!accept) { p.status = 'disputed'; save(); return { ok: true, status: 'disputed', hi: 'दर्ज हो गया: आपने कहा यह पैसा नहीं मिला। ठेकेदार को दिख जाएगा।', en: 'Recorded: you did not receive this payment.' }; }
+      // apply it to the oldest unpaid days first
+      let left = p.amount; const parts = [];
+      const es = w.entries.filter((e) => e.contractorId === p.contractorId && due(e) > 0).sort((a, b) => (a.date < b.date ? -1 : 1));
+      for (const e of es) {
+        if (!left) break;
+        const take = Math.min(due(e), left);
+        D.amendEntry(w, e.id, { paid: (e.paid || 0) + take }, { reason: 'भुगतान · payment', by: 'contractor+worker', ref: p.id });
+        parts.push({ entryId: e.id, date: e.date, amount: take }); left -= take;
+      }
+      p.status = 'confirmed'; p.applied = parts; p.extra = left;
+      save();
+      return { ok: true, status: 'confirmed', parts, extra: left, hi: `₹${p.amount} मिलना दर्ज हुआ, ${parts.length} दिन का बकाया चुका।${left ? ` ₹${left} बकाया से ज़्यादा था।` : ''}`, en: `Payment confirmed against ${parts.length} days.` };
+    }
+    const paymentsFor = (workerId, contractorId) => db.payments.filter((p) => p.workerId === workerId && (!contractorId || p.contractorId === contractorId)).sort((a, b) => (a.at < b.at ? 1 : -1));
 
     // ---------- wages not paid ----------
     function remind(workerId, contractorName) {
@@ -1910,13 +2044,14 @@ window.__dihadi.voice = { spokenCode, spokenDigits, bestGuess };
       const w = db.diaries[workerId], me = user(workerId);
       const c = a.link ? user(a.link.contractorId) : null;
       const reminded = c ? db.reminders.filter((r) => r.workerId === workerId && r.contractorId === c.id).map((r) => r.at) : [];
-      return { agreement: a.link ? agreement(a.link.id, workerId) : null, overdue: a.overdue, worker: view(me), contractor: c ? view(c) : { name: a.name }, link: a.link, entries: [...a.entries].reverse(), owed: a.owed, confirmedOwed: a.confirmedOwed, days: a.days, confirmedDays: a.confirmedDays, firstDay: a.firstDay, lastDay: a.lastDay,
+      const disputes = a.entries.filter((e) => e.disputeReply || e.status === 'disputed').map((e) => ({ ...e, history: D.historyOf(w, e.id) }));
+      return { disputes, payments: a.payments || [], agreement: a.link ? agreement(a.link.id, workerId) : null, overdue: a.overdue, worker: view(me), contractor: c ? view(c) : { name: a.name }, link: a.link, entries: [...a.entries].reverse(), owed: a.owed, confirmedOwed: a.confirmedOwed, days: a.days, confirmedDays: a.confirmedDays, firstDay: a.firstDay, lastDay: a.lastDay,
         since: a.since, sinceHi: a.sinceHi, reminded, integrity: D.integrity(w), today: D.todayISO() };
     }
 
     // ---------- demo data ----------
     function seed() {
-      const d = { v: 3, users: {}, links: [], diaries: {}, reminders: [] };
+      const d = { v: 3, users: {}, links: [], diaries: {}, reminders: [], payments: [] };
       const mk = (id, role, name, phone, pin, extra) => { const salt = 'demo' + id; d.users[id] = { id, role, name, phone, pin: { salt, hash: hashPin(salt, pin) }, tries: { count: 0, until: 0 }, createdAt: '2026-11-01T09:00:00+05:30', work: null, area: null, firm: null, ...extra }; };
       mk('c1', 'contractor', 'पप्पू', '9811122233', '1111', { code: 'PAPU42', firm: 'पप्पू कंस्ट्रक्शन', area: 'दिल्ली' });
       mk('c2', 'contractor', 'राजू', '9822233344', '2222', { code: 'RAJU17', area: 'दिल्ली' });
@@ -1956,7 +2091,8 @@ window.__dihadi.voice = { spokenCode, spokenDigits, bestGuess };
       { role: 'contractor', name: 'पप्पू', phone: '9811122233', pin: '1111', code: 'PAPU42' },
       { role: 'contractor', name: 'राजू', phone: '9822233344', pin: '2222', code: 'RAJU17' },
     ];
-    return { syncStatus, setSync, testSync, onSync: (f) => sync.listeners.push(f), syncNow: tick, merge3, agreement, previewAgreement, minWageCheck, payBy, overdueOf, MINWAGE, CYCLE, signup, login, resetPin, lookupCode, requestLink, answerLink, contractorRequest, workerAnswerLink, diary, say, takeNotifications, workerView, contractorView, respond, remind, seeReminder, complaint, reset, cleanPhone, cleanCode, DEMO, KEY };
+    function seePayDispute(contractorId, id) { fresh(); const p = db.payments.find((x) => x.id === id && x.contractorId === contractorId); if (p) { p.seenAt = iso(); save(); } return { ok: !!p }; }
+    return { resolveDispute, answerProposal, recordPayment, answerPayment, seePayDispute, syncStatus, setSync, testSync, onSync: (f) => sync.listeners.push(f), syncNow: tick, merge3, agreement, previewAgreement, minWageCheck, payBy, overdueOf, MINWAGE, CYCLE, signup, login, resetPin, lookupCode, requestLink, answerLink, contractorRequest, workerAnswerLink, diary, say, takeNotifications, workerView, contractorView, respond, remind, seeReminder, complaint, reset, cleanPhone, cleanCode, DEMO, KEY };
   }
   return { createStore };
 });
@@ -2084,7 +2220,9 @@ window.dihadiGuide = function () {
     ['पप्पू पर कितना बाकी है', 'Balance'],
     ['मेरा करार दिखाओ', 'Open the voice-signed agreement'],
     ['नया ठेकेदार जोड़ो', 'Add a contractor by speaking the code or number'],
-    ['पैसे नहीं मिले', 'Starts the unpaid-wages path'],
+    ['पैसे नहीं मिले', 'Starts the unpaid-wages path: reminder, where to send, PDF letter'],
+    ['(ठेकेदार के फ़ोन पर) नहीं, 500 दिए थे', 'Contractor disputes an entry; the worker accepts, keeps his word, or offers an amount'],
+    ['(ठेकेदार) मज़दूर कार्ड पर "भुगतान दर्ज" ₹1500', 'Payment is applied to the oldest unpaid days once the worker says yes'],
   ];
   const ov = document.createElement('div'); ov.className = 'stx';
   ov.innerHTML = `<div class="stx-card"><h2>मेंटर गाइड · Try it yourself</h2>
@@ -2187,10 +2325,26 @@ window.dihadiSelfTest = async function (show) {
     t4('दोनों के बोले हस्ताक्षर दर्ज, करार पक्का · both spoken signatures stored', ag.link.status === 'active' && ag.signs.worker.via === 'voice' && ag.signs.contractor.via === 'voice' && ag.intact);
     const raw = JSON.parse(memS.getItem('selftest')); raw.links.find((x) => x.id === lk.link.id).terms.rate = 400; memS.setItem('selftest', JSON.stringify(raw));
     t4('करार की शर्त चुपके से बदली तो पकड़ा गया · silent change to terms detected', st.agreement(lk.link.id, 'w2').intact === false);
+    const dsp = st.workerView('w2').accounts[0].entries.find((e) => e.status === 'disputed');
+    t4('ठेकेदार की असहमति से उसकी रकम समझी ("नहीं, 500 दिए थे" → मिला 500) · reads the contractor\'s claim', dsp && dsp.claim && dsp.claim.paid === 500, JSON.stringify(dsp && dsp.claim));
+    st.resolveDispute('w2', dsp.id, 'counter', 400);
+    t4('मज़दूर का बीच का प्रस्ताव ठेकेदार के इनबॉक्स में · worker counter-offer reaches the contractor', st.contractorView('c1').proposals.some((e) => e.id === dsp.id));
+    st.answerProposal('c1', 'w2', dsp.id, true);
+    const dsp2 = st.workerView('w2').accounts[0].entries.find((e) => e.id === dsp.id);
+    t4('प्रस्ताव माना तो विवाद सुलझा, बदलाव कारण सहित दर्ज · settled, change logged with a reason', dsp2.status === 'verified' && dsp2.paid === 400 && dsp2.amends.length === 1 && Dg.integrity(st.diary('w2')).ok);
+    const owedB = st.workerView('w1').accounts.find((a) => a.name === 'पप्पू').owed;
+    const pay = st.recordPayment('c1', 'w1', 1500, { said: '1500 दिए', via: 'voice' });
+    st.answerPayment('w1', pay.payment.id, true);
+    const owedA = st.workerView('w1').accounts.find((a) => a.name === 'पप्पू').owed;
+    t4('ठेकेदार का भुगतान, मज़दूर की हाँ, बकाया ₹1,500 घटा (पुराने दिन पहले) · payment confirmed, dues fall oldest first', owedB - owedA === 1500 && Dg.integrity(st.diary('w1')).ok, `${owedB} -> ${owedA}`);
+    const pay2 = st.recordPayment('c1', 'w1', 999, null); st.answerPayment('w1', pay2.payment.id, false);
+    t4('मज़दूर ने कहा "नहीं मिला" तो ठेकेदार को दिखा · disputed payment shown to the contractor', st.contractorView('c1').payDisputes.some((p) => p.id === pay2.payment.id));
+    const cp = st.complaint('w2', 'पप्पू');
+    t4('शिकायत पत्र में दोनों पक्ष और नतीजा · complaint carries both sides and the outcome', cp.disputes.length === 1 && cp.disputes[0].history.some((x) => x.type === 'amended'));
     const mwc = st.minWageCheck(500, 'loading');
     t4('₹500 रोज़ पर न्यूनतम मज़दूरी की चेतावनी · minimum wage warning at Rs 500', mwc.ok === false && mwc.floor === 710);
     t4('हफ़्तेवार भुगतान: सोमवार का काम शनिवार तक · weekly pay due Saturday', st.payBy('2026-12-07', 'weekly') === '2026-12-12' && st.payBy('2026-12-13', 'weekly') === '2026-12-19' && st.payBy('2026-12-07', 'daily') === '2026-12-07');
-    const ov = st.workerView('w1').accounts.find((a) => a.name === 'पप्पू').overdue;
+    const ov = window.DihadiStore.createStore((() => { const m = {}; return { getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = v; } }; })(), { key: 'selftest-ov', sync: false }).workerView('w1').accounts.find((a) => a.name === 'पप्पू').overdue;
     t4('तारीख़ निकलने पर बकाया "देर" में गिना · overdue counted after the pay date', ov.amount > 0 && ov.days > 0, JSON.stringify(ov));
   });
   // 5. tamper-evident record
@@ -2324,13 +2478,13 @@ if (!window.__SHELL) {
         else { const n = window.__dihadi.parser.findNumbers(window.__dihadi.parser.tokenize(t)); v = n.length ? String(n[0].value) : ''; }
         if (line) line.textContent = `सुना: “${t}”${v ? ' → ' + v : ''}`;
         if (!v) return toast('समझ नहीं आया, फिर बोलिए · Say it again');
-        lastVoiceFill = Date.now();
+        lastVoiceFill = Date.now(); lastHeard = t;
         input.value = v; input.dispatchEvent(new Event('input', { bubbles: true }));
         after && after(v, t);
       }, (st) => btn.classList.toggle('listening', st === 'on'));
     };
   }
-  let lastVoiceFill = 0;
+  let lastVoiceFill = 0, lastHeard = '';
   const micBtn = (id, label) => `<button type="button" class="micsm" id="${id}" aria-label="${label}">${MIC}</button>`;
 
   // The agreement, read out and signed by voice. onSign({ said, via }) runs when the person says yes.
@@ -2674,11 +2828,39 @@ ${isW ? `<div class="onb-label">क्या काम करते हैं? �
 <div class="days"><b>${a.days}</b> दिन काम${a.confirmedDays ? `, <b>${a.confirmedDays}</b> की पुष्टि` : ''}${a.firstDay ? ` · ${h(D.dateHi(a.firstDay))} से` : ''}</div>
 <div class="small">${a.link ? `रेट ${rs(a.link.rate)} रोज़ · भुगतान ${CYC[a.cycle]} · करार ✓` : 'कोड से नहीं जुड़े: "ठेकेदार" में उनका कोड जोड़िए'}${a.sinceHi && a.owed ? ` · ${h(a.sinceHi)} से बाकी` : ''}</div>
 ${a.overdue && a.overdue.amount ? `<div class="late">समय पर भुगतान नहीं हुआ: <b>${rs(a.overdue.amount)}</b>, ${a.overdue.count} दिन का, भुगतान की तारीख़ ${h(a.overdue.sinceHi)} थी (${a.overdue.days} दिन देर)। · Overdue under the agreed pay cycle.</div>` : ''}
-${a.entries.slice(0, 12).map((e) => `<div class="entry"><span><b>${h(e.dateHi)}</b>${e.site ? ', ' + h(e.site) : ''}${e.work ? ', ' + h(e.work) : ''}</span>${stampFor(e)}<span class="sub2">तय ${rs(e.agreed)}, मिला ${rs((e.paid || 0) + (e.advance || 0))}, बाकी ${rs(e.due)}${e.status === 'disputed' && e.contractorReply ? `. ठेकेदार: "${h(e.contractorReply)}"` : ''}</span></div>`).join('')}
+${pendPay(a)}${a.entries.slice(0, 12).map((e) => wEntry(e)).join('')}${payHist(a)}
 ${a.owed ? `<button class="complain-btn" data-c="${h(a.name)}">पैसा नहीं मिला? · Not paid?</button>` : ''}</div>`).join('')
       : `<div class="empty"><b>अभी कोई एंट्री नहीं।</b><br>"बोलिए" में माइक दबाकर आज का काम बोलिए।</div>`;
     $('#wHisaab').querySelectorAll('[data-c]').forEach((b) => (b.onclick = () => complaint(b.dataset.c)));
+    bindDisputes($('#wHisaab'));
     wContractors(v);
+  }
+  // ---------- disputes and payments on the worker's side ----------
+  const claimText = (c) => (c ? [c.agreed != null ? `तय ${rs(c.agreed)}` : '', c.paid != null ? `मिला ${rs(c.paid)}` : ''].filter(Boolean).join(', ') : '');
+  const amendText = (x) => { const s = x.data.set || {}, b = x.data.before || {}; const F = { agreed: 'तय', paid: 'मिला', advance: 'एडवांस' }; return Object.keys(s).map((f) => `${F[f] || f} ${rs(b[f])} → ${rs(s[f])}`).join(', ') + (x.data.reason ? ` (${x.data.reason.split(' · ')[0]})` : ''); };
+  function wEntry(e) {
+    let html = `<div class="entry"><span><b>${h(e.dateHi)}</b>${e.site ? ', ' + h(e.site) : ''}${e.work ? ', ' + h(e.work) : ''}</span>${stampFor(e)}<span class="sub2">तय ${rs(e.agreed)}, मिला ${rs((e.paid || 0) + (e.advance || 0))}, बाकी ${rs(e.due)}</span>`;
+    if (e.amends && e.amends.length) html += `<span class="amend">बदलाव दर्ज: ${e.amends.map((x) => h(amendText(x))).join('; ')}</span>`;
+    if (e.status === 'disputed') {
+      const pr = e.proposal;
+      html += `<div class="dbox"><div class="who"><b>आप</b><span>${h(e.transcript ? '“' + e.transcript + '”' : `तय ${rs(e.agreed)}, मिला ${rs(e.paid)}`)}</span><b>ठेकेदार</b><span>“${h(e.disputeReply || e.contractorReply || '')}”</span></div>
+${pr && pr.status === 'pending' ? `<div class="dnote">आपका प्रस्ताव ${h(claimText(pr.set))} भेजा है, जवाब का इंतज़ार।</div>` : ''}${pr && pr.status === 'rejected' ? `<div class="dnote">ठेकेदार ने आपका प्रस्ताव ${h(claimText(pr.set))} नहीं माना।</div>` : ''}${e.stance === 'kept' ? '<div class="dnote">आप अपनी बात पर कायम हैं। यह विवाद शिकायत पत्र में जाएगा।</div>' : ''}
+<div class="row2">${e.claim ? `<button class="yesb" data-dacc="${e.id}">ठेकेदार की बात मानें (${h(claimText(e.claim))})</button>` : ''}<button class="onb-alt" data-dkeep="${e.id}">अपनी बात पर कायम</button></div>
+<div class="vrow"><input class="onb-input" inputmode="numeric" placeholder="बीच की रकम, जैसे 350" data-dctr="${e.id}">${`<button type="button" class="micsm" data-dmic="${e.id}" aria-label="रकम बोलें">${MIC}</button>`}<button class="onb-alt" data-dgo="${e.id}" style="flex:0 0 auto;padding:0 12px">प्रस्ताव भेजें</button></div></div>`;
+    }
+    return html + '</div>';
+  }
+  const pendPay = (a) => (a.payments || []).filter((p) => p.status === 'pending').map((p) => `<div class="paycard"><div><b>${h(a.name)} ठेकेदार कहते हैं: ${rs(p.amount)} दिए</b> · ${h(p.atHi)}${p.said ? `<br><span class="dnote">उन्होंने कहा: “${h(p.said)}”</span>` : ''}</div><div class="row2"><button class="yesb" data-payyes="${p.id}">हाँ, मिले</button><button class="nob" data-payno="${p.id}">नहीं मिले</button><button class="micsm" data-paymic="${p.id}" aria-label="बोलकर जवाब">${MIC}</button></div></div>`).join('');
+  const payHist = (a) => { const ps = (a.payments || []).filter((p) => p.status !== 'pending'); return ps.length ? `<div class="payhist">भुगतान: ${ps.map((p) => `${rs(p.amount)} (${h(p.atHi)}) ${p.status === 'confirmed' ? 'मिला ✓' : 'नहीं मिला, विवाद'}`).join(' · ')}</div>` : ''; };
+  function bindDisputes(root) {
+    const after = (r) => { toast(r.hi || r.en || ''); speak(r.hi || '', null, r.en); wRefresh(); };
+    root.querySelectorAll('[data-dacc]').forEach((b) => (b.onclick = () => after(store.resolveDispute(me.id, b.dataset.dacc, 'accept'))));
+    root.querySelectorAll('[data-dkeep]').forEach((b) => (b.onclick = () => after(store.resolveDispute(me.id, b.dataset.dkeep, 'keep'))));
+    root.querySelectorAll('[data-dgo]').forEach((b) => (b.onclick = () => { const v = root.querySelector(`[data-dctr="${b.dataset.dgo}"]`).value; if (v === '') return toast('रकम लिखिए या बोलिए'); after(store.resolveDispute(me.id, b.dataset.dgo, 'counter', v)); }));
+    root.querySelectorAll('[data-dmic]').forEach((b) => voiceInto(b, root.querySelector(`[data-dctr="${b.dataset.dmic}"]`), 'num'));
+    root.querySelectorAll('[data-payyes]').forEach((b) => (b.onclick = () => after(store.answerPayment(me.id, b.dataset.payyes, true))));
+    root.querySelectorAll('[data-payno]').forEach((b) => (b.onclick = () => after(store.answerPayment(me.id, b.dataset.payno, false))));
+    root.querySelectorAll('[data-paymic]').forEach((b) => (b.onclick = () => listen((t) => { const c = D.classifyReply(t); if (c === 'verified') after(store.answerPayment(me.id, b.dataset.paymic, true)); else if (c === 'disputed') after(store.answerPayment(me.id, b.dataset.paymic, false)); else toast('"हाँ" या "नहीं" बोलिए'); }, (st) => b.classList.toggle('listening', st === 'on'))));
   }
   function wContractors(v, form) {
     const el = $('#wCon');
@@ -2746,44 +2928,110 @@ ${v.links.filter((l) => !isAsk(l)).map(card).join('')}
     if (keep && keep.code) check();
   }
 
-  // ---------- wages not paid ----------
-  function complaint(name) {
+  // ---------- wages not paid: where to send it, the letter, a real PDF ----------
+  // Facts checked 12 Dec 2026: Code on Wages s.45 (claim within 3 years, authority aims to decide in 3 months),
+  // India Labourline 1800-833-9020, NALSA 15100, SAMADHAN (central sphere; CSC charges Rs 30 to file).
+  const DEST = {
+    labourline: { label: 'इंडिया लेबरलाइन', en: 'India Labourline', to: 'इंडिया लेबरलाइन (मज़दूरों की मुफ़्त हेल्पलाइन, 1800-833-9020)',
+      how: ['मुफ़्त नंबर 1800-833-9020 पर फ़ोन कीजिए। हिंदी, कन्नड़, तेलुगु, मराठी में बात होती है।', 'उन्हें यह पत्र और PDF व्हाट्सऐप पर भेजिए। वे ठेकेदार से बात करके (मध्यस्थता) बकाया दिलवाने की कोशिश करते हैं।', 'सबसे तेज़ और आसान पहला रास्ता।'],
+      ask: 'कृपया ठेकेदार से बात करके मेरी बकाया मज़दूरी दिलवाने में मदद करें।', tel: '18008339020', show: '1800-833-9020' },
+    labour: { label: 'श्रम विभाग में दावा', en: 'Labour department claim', to: 'दावा प्राधिकारी, वेतन संहिता 2019 की धारा 45 के अंतर्गत (ज़िला श्रम कार्यालय)',
+      how: ['यह पत्र, PDF का प्रिंट और पहचान पत्र लेकर अपने ज़िला श्रम कार्यालय जाइए।', 'दावा मज़दूरी बकाया होने के 3 साल के अंदर किया जा सकता है। अधिकारी 3 महीने में फ़ैसले की कोशिश करते हैं।', 'आपकी पंजीकृत यूनियन भी आपकी ओर से दावा कर सकती है।'],
+      ask: 'वेतन संहिता, 2019 की धारा 45 के अंतर्गत मेरा दावा दर्ज करके बकाया मज़दूरी दिलाने की कृपा करें।' },
+    legal: { label: 'मुफ़्त कानूनी मदद', en: 'Free legal aid', to: 'सचिव, ज़िला विधिक सेवा प्राधिकरण (DLSA)',
+      how: ['NALSA की मुफ़्त हेल्पलाइन 15100 पर फ़ोन कीजिए।', 'या ज़िला कोर्ट परिसर में DLSA दफ़्तर जाइए। सादे कागज़ पर अर्ज़ी काफ़ी है; यह पत्र साथ रखिए।', 'निर्माण मज़दूर जैसे असंगठित मज़दूरों के लिए NALSA की अलग योजना है।'],
+      ask: 'मुझे बकाया मज़दूरी के लिए मुफ़्त कानूनी सहायता दिलाने की कृपा करें।', tel: '15100', show: '15100' },
+    samadhan: { label: 'समाधान पोर्टल', en: 'SAMADHAN portal', to: 'समाधान पोर्टल, श्रम एवं रोज़गार मंत्रालय, भारत सरकार',
+      how: ['samadhan.labour.gov.in पर मोबाइल नंबर से रजिस्टर कीजिए, या नज़दीकी CSC केंद्र से भरवाइए (₹30 सेवा शुल्क)।', '"Claim" चुनिए (न्यूनतम मज़दूरी न मिलना, भुगतान में देरी) और यह PDF लगाइए।', 'ध्यान दें: समाधान केंद्र सरकार के दायरे वाले मामले देखता है; राज्य की निजी साइट हो तो ज़िला श्रम कार्यालय बेहतर है।'],
+      ask: 'मेरी बकाया मज़दूरी का दावा दर्ज करने की कृपा करें।', link: 'https://samadhan.labour.gov.in' },
+  };
+  let dest = 'labourline';
+  const loadJs = (src) => new Promise((ok, no) => { if ([...document.scripts].some((s) => s.src === src)) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('load ' + src)); document.head.appendChild(s); });
+  async function letterPdf(el, fileName) {
+    await loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+    await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+    const JsPDF = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
+    // rendered as an image so Hindi letters join correctly (PDF fonts break Devanagari matras)
+    const canvas = await window.html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true, windowWidth: 820 });
+    const pdf = new JsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+    const W = 190, pageH = 277, pxPerMm = canvas.width / W, slice = Math.floor(pageH * pxPerMm);
+    // break pages in a blank gap between lines, never through a line of text
+    const ctx = canvas.getContext('2d');
+    const x0 = Math.floor(canvas.width * 0.03), xw = Math.floor(canvas.width * 0.94); // skip the letter's own outer border
+    const blankRow = (y) => { const row = ctx.getImageData(x0, y, xw, 1).data; let ink = 0; for (let i = 0; i < row.length; i += 4) if (row[i] < 235 || row[i + 1] < 235 || row[i + 2] < 235) ink++; return ink / (row.length / 4) < 0.002; }; // table borders count as ink, so tables never split
+    const cutAt = (y) => { if (y >= canvas.height) return canvas.height; for (let t = y; t > y - Math.floor(slice * 0.4); t--) if (blankRow(t) && blankRow(t - 1) && blankRow(t - 2)) return t; return y; };
+    for (let y = 0, page = 0, next; y < canvas.height; y = next, page++) {
+      next = cutAt(y + slice);
+      const part = document.createElement('canvas'); part.width = canvas.width; part.height = next - y;
+      part.getContext('2d').drawImage(canvas, 0, y, canvas.width, part.height, 0, 0, canvas.width, part.height);
+      if (page) pdf.addPage();
+      pdf.addImage(part.toDataURL('image/jpeg', 0.92), 'JPEG', 10, 10, W, part.height / pxPerMm);
+    }
+    pdf.setProperties({ title: fileName, creator: 'Dihadi Diary' });
+    return new File([pdf.output('blob')], fileName, { type: 'application/pdf' });
+  }
+  function complaint(name, keepDest) {
+    if (!keepDest) dest = 'labourline';
     const k = store.complaint(me.id, name);
     if (!k) return;
+    const D_ = DEST[dest];
     const back = () => { worker('hisaab'); };
     const ag = k.entries.reduce((t, e) => t + (e.agreed || 0), 0), pd = k.entries.reduce((t, e) => t + (e.paid || 0) + (e.advance || 0), 0);
-    const answer = (e) => (e.status === 'verified' ? `हाँ ✓${e.confirmedAt ? '<br><small>' + h(D.dateHi(String(e.confirmedAt).slice(0, 10))) + '</small>' : ''}` : e.status === 'disputed' ? `असहमत: "${h(e.contractorReply || '')}"` : 'जवाब नहीं दिया');
+    const answer = (e) => (e.status === 'verified' ? `हाँ ✓${e.confirmedAt ? '<br><small>' + h(D.dateHi(String(e.confirmedAt).slice(0, 10))) + '</small>' : ''}` : e.status === 'disputed' ? `असहमत: "${h(e.disputeReply || e.contractorReply || '')}"` : 'जवाब नहीं दिया');
+    const said = (e) => { const c = (e.history || []).find((x) => x.type === 'created'); const s = c ? c.data : e; return `तय ${rs(s.agreed)}, मिला ${rs((s.paid || 0) + (s.advance || 0))}`; };
+    const outcome = (e) => {
+      const am = (e.history || []).filter((x) => x.type === 'amended' && !(x.data && x.data.ref));
+      if (e.status === 'verified') return `${h(e.contractorReply || 'सुलझा')}${am.length ? ' (' + am.map((x) => h(amendText(x))).join('; ') + ')' : ''}`;
+      if (e.proposal && e.proposal.status === 'rejected') return `अनसुलझा: मज़दूर का प्रस्ताव ${h(claimText(e.proposal.set))} ठेकेदार ने नहीं माना`;
+      if (e.proposal && e.proposal.status === 'pending') return `अनसुलझा: मज़दूर का प्रस्ताव ${h(claimText(e.proposal.set))}, ठेकेदार का जवाब बाकी`;
+      return e.stance === 'kept' ? 'अनसुलझा: मज़दूर अपनी बात पर कायम' : 'अनसुलझा';
+    };
+    const PST = { confirmed: 'मज़दूर ने माना, बकाया में घटाया', disputed: 'मज़दूर ने कहा नहीं मिला', pending: 'मज़दूर की पुष्टि बाकी' };
     const letter = `<div class="letter" id="letter">
-<h2>शिकायत: मज़दूरी नहीं मिली</h2><div class="en">Complaint: wages not paid</div>
-<p>सेवा में: ____________________ (श्रम विभाग / इंडिया लेबरलाइन / विधिक सेवा प्राधिकरण)</p>
+<h2>शिकायत: मज़दूरी नहीं मिली</h2><div class="en">Complaint: wages not paid · ${h(D.dateHi(k.today))}</div>
+<p><b>सेवा में:</b> ${h(D_.to)}</p>
 <table class="parties"><tr><th>मज़दूर · Worker</th><th>ठेकेदार · Contractor</th></tr>
 <tr><td>${h(k.worker.name)}<br>मोबाइल ${h(k.worker.phone)}${k.worker.work ? '<br>' + h(WORK[k.worker.work] || '') : ''}${k.worker.area ? '<br>' + h(k.worker.area) : ''}</td>
 <td>${h(k.contractor.name)}${k.contractor.firm ? '<br>' + h(k.contractor.firm) : ''}${k.contractor.phone ? '<br>मोबाइल ' + h(k.contractor.phone) : ''}${k.contractor.code ? '<br>दिहाड़ी डायरी कोड ' + h(k.contractor.code) : ''}</td></tr></table>
 ${k.agreement ? `<p><b>लिखित करार (कोड ${h(k.agreement.code)}):</b> रोज़ का रेट ${rs(k.agreement.terms.rate)}, ${k.agreement.terms.hours} घंटे, भुगतान ${h(k.agreement.cycle.hi)}${k.agreement.terms.site ? ', साइट ' + h(k.agreement.terms.site) : ''}, ${h(D.dateHi(k.agreement.terms.start))} से। मज़दूर ने बोलकर हामी भरी (“${h(k.agreement.signs.worker ? k.agreement.signs.worker.said : '-')}”), ठेकेदार ने ${k.agreement.signs.contractor && k.agreement.signs.contractor.via === 'voice' ? 'बोलकर' : 'ऐप में'} स्वीकार किया (“${h(k.agreement.signs.contractor ? k.agreement.signs.contractor.said : '-')}”)।</p>
-${k.overdue && k.overdue.amount ? `<p><b>देर से भुगतान:</b> ${rs(k.overdue.amount)} की मज़दूरी करार की समय-सीमा (${h(k.agreement.cycle.hi)}) के बाद भी बाकी है; सबसे पुरानी देय तारीख़ ${h(k.overdue.sinceHi)}, ${k.overdue.days} दिन पहले। वेतन संहिता, 2019 के अनुसार समय पर भुगतान ज़रूरी है।</p>` : ''}` : k.link ? `<p><b>दोनों के बीच तय हुआ:</b> रोज़ का रेट ${rs(k.link.rate)}${k.link.site ? ', साइट ' + h(k.link.site) : ''}। ठेकेदार ने यह ${h(String(k.link.acceptedAt || '').slice(0, 10))} को ऐप में स्वीकार किया।</p>` : '<p>ठेकेदार दिहाड़ी डायरी से जुड़े नहीं हैं। नीचे का हिसाब मज़दूर ने रोज़ उसी दिन बोलकर दर्ज किया।</p>'}
+${k.overdue && k.overdue.amount ? `<p><b>देर से भुगतान:</b> ${rs(k.overdue.amount)} की मज़दूरी करार की समय-सीमा (${h(k.agreement.cycle.hi)}) के बाद भी बाकी है; सबसे पुरानी देय तारीख़ ${h(k.overdue.sinceHi)}, ${k.overdue.days} दिन पहले।</p>` : ''}` : k.link ? `<p><b>दोनों के बीच तय हुआ:</b> रोज़ का रेट ${rs(k.link.rate)}${k.link.site ? ', साइट ' + h(k.link.site) : ''}।</p>` : '<p>ठेकेदार दिहाड़ी डायरी से जुड़े नहीं हैं। नीचे का हिसाब मज़दूर ने रोज़ उसी दिन बोलकर दर्ज किया।</p>'}
 <table class="rows"><tr><th>तारीख़</th><th>काम</th><th>तय</th><th>मिला</th><th>बाकी</th><th>ठेकेदार का जवाब</th></tr>
 ${k.entries.map((e) => `<tr><td>${h(e.dateHi)}</td><td>${h([e.site, e.work].filter(Boolean).join(', ') || '-')}</td><td>${rs(e.agreed)}</td><td>${rs((e.paid || 0) + (e.advance || 0))}</td><td><b>${rs(e.due)}</b></td><td>${answer(e)}</td></tr>`).join('')}</table>
 <p><b>कुल:</b> ${k.days} दिन काम${k.confirmedDays ? ` (${k.confirmedDays} दिन की ठेकेदार ने पुष्टि की)` : ''}${k.firstDay ? `, ${h(D.dateHi(k.firstDay))} से ${h(D.dateHi(k.lastDay))} तक` : ''}। तय ${rs(ag)}, मिला ${rs(pd)}, <b>बाकी ${rs(k.owed)}</b>${k.confirmedOwed ? `, जिसमें ${rs(k.confirmedOwed)} की ठेकेदार ने खुद पुष्टि की है` : ''}${k.sinceHi ? `, ${h(k.sinceHi)} से` : ''}।</p>
-${k.reminded.length ? `<p>ठेकेदार को ऐप से ${k.reminded.length} बार याद दिलाया: ${k.reminded.map((x) => h(String(x).slice(0, 10))).join(', ')}।</p>` : ''}
-<p><b>निवेदन:</b> मेरी बकाया मज़दूरी ${rs(k.owed)} दिलाने की कृपा करें।</p>
-<p class="small">रिकॉर्ड कोड ${h(k.integrity.code)} (${k.integrity.ok ? 'कोई एंट्री बाद में नहीं बदली गई' : 'चेतावनी: रिकॉर्ड बदला गया'})। यह दिहाड़ी डायरी ऐप का रिकॉर्ड है, कानूनी प्रमाणपत्र नहीं। तारीख़ ${h(D.dateHi(k.today))}।</p>
+${k.disputes.length ? `<p><b>विवाद का ब्योरा (दोनों पक्ष):</b></p><table class="rows"><tr><th>तारीख़</th><th>मज़दूर ने कहा</th><th>ठेकेदार ने कहा</th><th>नतीजा</th></tr>${k.disputes.map((e) => `<tr><td>${h(e.dateHi)}</td><td>${h(said(e))}</td><td>“${h(e.disputeReply || e.contractorReply || '')}”</td><td>${outcome(e)}</td></tr>`).join('')}</table>` : ''}
+${k.payments.length ? `<p><b>ठेकेदार के दर्ज किए भुगतान:</b> ${k.payments.map((p) => `${rs(p.amount)} (${h(p.atHi)}): ${PST[p.status] || p.status}`).join('; ')}।</p>` : ''}
+${k.reminded.length ? `<p>ठेकेदार को ऐप से ${k.reminded.length} बार याद दिलाया: ${k.reminded.map((x) => h(D.dateHi(String(x).slice(0, 10)))).join(', ')}।</p>` : ''}
+<p><b>निवेदन:</b> ${h(D_.ask)} बकाया: <b>${rs(k.owed)}</b>।</p>
+<p class="small">कानूनी आधार: वेतन संहिता, 2019 (21 नवंबर 2025 से लागू): धारा 17 के अनुसार रोज़ की मज़दूरी पाली खत्म होते ही और हफ़्ते की साप्ताहिक छुट्टी से पहले देनी होती है; धारा 45 के अंतर्गत दावा 3 साल के अंदर किया जा सकता है।</p>
+<p class="small">रिकॉर्ड कोड ${h(k.integrity.code)} (${k.integrity.ok ? 'कोई एंट्री चुपके से नहीं बदली गई; हर बदलाव कारण सहित दर्ज है' : 'चेतावनी: रिकॉर्ड बदला गया'})। यह दिहाड़ी डायरी ऐप का रिकॉर्ड है, कानूनी प्रमाणपत्र नहीं।</p>
 <div class="signs"><div>मज़दूर के हस्ताक्षर / अंगूठा</div><div>प्राप्तकर्ता (नाम, दफ़्तर, तारीख़)</div></div></div>`;
-    const waText = `*शिकायत: मज़दूरी नहीं मिली*\nमज़दूर: ${k.worker.name} (${k.worker.phone})\nठेकेदार: ${k.contractor.name}${k.contractor.phone ? ` (${k.contractor.phone})` : ''}${k.contractor.code ? `, कोड ${k.contractor.code}` : ''}\n${k.link ? `तय रेट: ₹${k.link.rate} रोज़\n` : ''}काम के दिन: ${k.days}${k.confirmedDays ? ` (${k.confirmedDays} की ठेकेदार ने पुष्टि की)` : ''}\n*बाकी ₹${k.owed.toLocaleString('en-IN')}*${k.sinceHi ? `, ${k.sinceHi} से` : ''}\n${k.confirmedOwed ? `ठेकेदार ने ₹${k.confirmedOwed.toLocaleString('en-IN')} की पुष्टि की है।\n` : ''}रिकॉर्ड कोड ${k.integrity.code}`;
+    const waText = `*शिकायत: मज़दूरी नहीं मिली*\nसेवा में: ${D_.to}\nमज़दूर: ${k.worker.name} (${k.worker.phone})\nठेकेदार: ${k.contractor.name}${k.contractor.phone ? ` (${k.contractor.phone})` : ''}${k.contractor.code ? `, कोड ${k.contractor.code}` : ''}\n${k.link ? `तय रेट: ₹${k.link.rate} रोज़\n` : ''}काम के दिन: ${k.days}${k.confirmedDays ? ` (${k.confirmedDays} की ठेकेदार ने पुष्टि की)` : ''}\n*बाकी ₹${k.owed.toLocaleString('en-IN')}*${k.sinceHi ? `, ${k.sinceHi} से` : ''}\n${k.disputes.length ? `विवाद: ${k.disputes.length} दिन\n` : ''}रिकॉर्ड कोड ${k.integrity.code}`;
+    const fileName = `Dihadi-Diary-complaint-${String(k.worker.phone).slice(-4)}-${k.today}.pdf`;
     app.innerHTML = `${cover('पैसा नहीं मिला', `${k.contractor.name} ठेकेदार · ${rs(k.owed)} बाकी`, 'worker', '<button class="chip" id="cmpBack">← वापस</button>')}
 <main class="panel active complaint">
 <ol class="steps3">
 <li><b>पहले याद दिलाइए</b><span>ठेकेदार के फ़ोन पर बकाया और तारीख़ें दिखेंगी। अक्सर बात यहीं बन जाती है।</span>
 <button class="onb-next go" id="remindBtn" ${k.link ? '' : 'disabled'}>${k.link ? 'याद दिलाएँ · Send reminder' : 'ठेकेदार जुड़े नहीं हैं'}</button><div id="remindMsg"></div></li>
-<li><b>शिकायत पत्र</b><span>दोनों के नाम, नंबर, तय रेट, हर दिन का हिसाब और ठेकेदार के जवाब। लेबर ऑफिस, यूनियन या हेल्पलाइन को दिखाइए।</span>
-<div class="row2"><button class="onb-alt" id="printBtn">PDF / प्रिंट</button><a class="onb-alt" id="waBtn" href="https://wa.me/?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener">व्हाट्सऐप पर भेजें</a></div></li>
-<li><b>मदद के लिए फ़ोन कीजिए</b>
-${HELPLINES.map((x) => `<a class="helpline" href="tel:${x.tel}"><span><b>${h(x.name)}</b><br><small>${h(x.what)}</small></span><span class="num">${x.show}</span></a>`).join('')}
-<a class="helpline" href="${SAMADHAN}" target="_blank" rel="noopener"><span><b>समाधान पोर्टल (सरकारी शिकायत) · SAMADHAN</b><br><small>श्रम मंत्रालय में ऑनलाइन दावा, मुफ़्त। उमंग ऐप या नज़दीकी CSC से भी। Free online claim with the Labour Ministry.</small></span><span class="num">↗</span></a></li>
+<li><b>कहाँ भेजें? · Where to send</b><span>चुनिए; पत्र उसी के नाम बन जाएगा।</span>
+<div class="dest">${Object.entries(DEST).map(([key, d]) => `<button data-dest="${key}" class="${key === dest ? 'on' : ''}">${h(d.label)}</button>`).join('')}</div>
+<ul class="howto">${D_.how.map((x) => `<li>${h(x)}</li>`).join('')}</ul>
+${D_.tel ? `<a class="helpline" href="tel:${D_.tel}"><span><b>${h(D_.label)} · ${h(D_.en)}</b><br><small>फ़ोन कीजिए · call</small></span><span class="num">${D_.show}</span></a>` : ''}${D_.link ? `<a class="helpline" href="${D_.link}" target="_blank" rel="noopener"><span><b>${h(D_.label)} · ${h(D_.en)}</b><br><small>samadhan.labour.gov.in</small></span><span class="num">↗</span></a>` : ''}</li>
+<li><b>शिकायत पत्र</b><span>दोनों के नाम, करार, हर दिन का हिसाब, ठेकेदार के जवाब, विवाद का पूरा ब्योरा और भुगतान।</span>
+<div class="row2"><button class="onb-next go" id="pdfBtn">PDF बनाएँ · Download PDF</button></div>
+<div class="row2"><button class="onb-alt" id="shareBtn">PDF शेयर करें · Share</button><button class="onb-alt" id="sayBtn">पत्र सुनें · Listen</button></div>
+<div class="row2"><a class="onb-alt" id="waBtn" href="https://wa.me/?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener">सिर्फ़ संदेश व्हाट्सऐप पर</a><button class="onb-alt" id="printBtn">प्रिंट</button></div>
+<div class="pdfmsg" id="pdfMsg"></div></li>
 </ol>
 ${letter}
 </main>`;
     $('#cmpBack').onclick = back;
+    app.querySelectorAll('[data-dest]').forEach((b) => (b.onclick = () => { dest = b.dataset.dest; complaint(name, true); }));
     $('#printBtn').onclick = () => window.print();
+    $('#sayBtn').onclick = () => speak(`शिकायत ${D_.to} के नाम। ${k.contractor.name} ठेकेदार पर ${k.days} दिन का ${k.owed} रुपये बाकी है${k.disputes.length ? `, ${k.disputes.length} दिन पर विवाद है` : ''}। ${D_.ask}`, null, `Complaint to ${D_.en}. ${k.contractor.name} owes Rs ${k.owed} for ${k.days} days.`);
+    let file = null;
+    const make = async () => { const m = $('#pdfMsg'); m.textContent = 'PDF बन रहा है… · making PDF'; try { file = file || await letterPdf($('#letter'), fileName); m.textContent = `PDF तैयार: ${file.name} (${Math.round(file.size / 1024)} KB)`; return file; } catch (e) { m.textContent = 'PDF नहीं बना (इंटरनेट?). "प्रिंट" से "Save as PDF" चुनिए। · ' + e.message; return null; } };
+    $('#pdfBtn').onclick = async () => { const f = await make(); if (!f) return; const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); };
+    $('#shareBtn').onclick = async () => { const f = await make(); if (!f) return; if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: 'शिकायत: मज़दूरी नहीं मिली', text: waText.replace(/\*/g, '') }); } catch (e) { /* closed */ } } else { $('#pdfMsg').textContent = 'इस फ़ोन से सीधे फ़ाइल नहीं भेज सकते: PDF डाउनलोड करके व्हाट्सऐप में लगाइए।'; $('#pdfBtn').click(); } };
     const rb = $('#remindBtn');
     if (k.link) rb.onclick = () => { const r = store.remind(me.id, name); $('#remindMsg').innerHTML = `<p class="${r.ok ? 'onb-ok' : 'onb-bad'}">${h(r.hi)}</p>`; if (r.ok) rb.disabled = true; };
   }
@@ -2809,11 +3057,13 @@ ${letter}
     if (!me || me.role !== 'contractor' || !$('#cOwed')) return;
     const v = store.contractorView(me.id);
     $('#cOwed').textContent = rs(v.totalOwed); $('#cW').textContent = v.workers.length; $('#cP').textContent = v.inbox.length;
-    const n = v.inbox.length + v.requests.length + v.reminders.length;
+    const n = v.inbox.length + v.requests.length + v.reminders.length + v.proposals.length + v.payDisputes.length;
     $('#iBadge').hidden = !n; $('#iBadge').textContent = n;
     const open = document.activeElement && document.activeElement.closest && document.activeElement.closest('#cInbox') ? document.activeElement.id : null;
     const lateW = v.workers.filter((w) => w.overdue.amount);
     $('#cInbox').innerHTML = (v.totalOverdue ? `<div class="late"><b>भुगतान की तारीख़ निकल चुकी: ${rs(v.totalOverdue)}</b> (${lateW.map((w) => `${h(w.worker.name)} ${rs(w.overdue.amount)}`).join(', ')})। करार के हिसाब से समय पर भुगतान कीजिए, नहीं तो मज़दूर शिकायत भेज सकते हैं। · Wages past the agreed pay date.</div>` : '') + (n ? '' : `<div class="empty"><b>सब हो गया।</b><br>जब कोई मज़दूर काम की एंट्री भेजेगा या जुड़ना चाहेगा, यहाँ दिखेगा।</div>`)
+      + v.proposals.map((e) => `<div class="icard"><div><b>${h(e.worker)}</b> का प्रस्ताव · ${h(e.dateHi)}<br><span class="small">आपने कहा था: “${h(e.disputeReply || '')}”</span><br>मज़दूर कहते हैं: <b>${h(claimText(e.proposal.set))}</b></div><div class="row2"><button class="yesb" data-propyes="${e.id}" data-w="${e.workerId}">प्रस्ताव मानें</button><button class="nob" data-propno="${e.id}" data-w="${e.workerId}">नहीं</button></div></div>`).join('')
+      + v.payDisputes.map((p) => `<div class="icard remind"><div><b>${h(p.worker.name)}</b> ने कहा: ${rs(p.amount)} का भुगतान (${h(p.atHi)}) नहीं मिला।</div><div class="row2"><a class="onb-alt" href="tel:${h(p.worker.phone)}">फ़ोन करें</a><button class="onb-alt" data-pdseen="${p.id}">देख लिया</button></div></div>`).join('')
       + v.reminders.map((r) => `<div class="icard remind"><div><b>${h(r.worker.name)} ने याद दिलाया</b><br>${rs(r.amount)} बाकी, ${r.days} दिन का${r.since ? `, ${h(D.dateHi(r.since))} से` : ''}।</div><div class="row2"><a class="onb-alt" href="tel:${h(r.worker.phone)}">फ़ोन करें</a><button class="onb-alt" data-seen="${r.id}">देख लिया</button></div></div>`).join('')
       + v.requests.map((r) => `<div class="icard"><div><b>${h(r.worker.name)}</b> ने काम का करार भेजा<br><span class="small">मोबाइल ${h(r.worker.phone)} · रेट <b>${rs(r.rate)}</b> रोज़${r.terms ? ' · ' + CYC[r.terms.cycle] : ''}${r.site ? ' · ' + h(r.site) : ''}${r.oldEntries ? ` · ${r.oldEntries} पुरानी एंट्री` : ''}</span>${r.signs && r.signs.worker ? `<div class="said">मज़दूर ने बोलकर कहा: “${h(r.signs.worker.said)}”</div>` : ''}</div>
 <div class="row2"><button class="yesb" data-acc="${r.id}">करार सुनें, मंज़ूर करें</button><button class="nob" data-dec="${r.id}">मना करें</button></div></div>`).join('')
@@ -2821,6 +3071,9 @@ ${letter}
 <div class="row2"><button class="yesb" data-yes="${e.id}" data-w="${e.workerId}">हाँ, सही है</button><button class="nob" data-no="${e.id}" data-w="${e.workerId}">नहीं, गलत है</button><button class="micsm" data-mic="${e.id}" data-w="${e.workerId}" aria-label="बोलकर जवाब दें">${MIC}</button></div>
 <div class="why" hidden><input class="onb-input" placeholder="क्या गलत है? जैसे: 600 तय था" data-why="${e.id}"><button class="onb-alt" data-send="${e.id}" data-w="${e.workerId}">भेजें</button></div></div>`).join('');
     const box = $('#cInbox');
+    box.querySelectorAll('[data-propyes]').forEach((b) => (b.onclick = () => { store.answerProposal(me.id, b.dataset.w, b.dataset.propyes, true); toast('विवाद सुलझ गया ✓'); speak('विवाद सुलझ गया।', null, 'Dispute settled.'); cRefresh(); }));
+    box.querySelectorAll('[data-propno]').forEach((b) => (b.onclick = () => { store.answerProposal(me.id, b.dataset.w, b.dataset.propno, false); toast('प्रस्ताव नहीं माना'); cRefresh(); }));
+    box.querySelectorAll('[data-pdseen]').forEach((b) => (b.onclick = () => { store.seePayDispute(me.id, b.dataset.pdseen); cRefresh(); }));
     box.querySelectorAll('[data-seen]').forEach((b) => (b.onclick = () => { store.seeReminder(me.id, b.dataset.seen); cRefresh(); }));
     box.querySelectorAll('[data-acc]').forEach((b) => (b.onclick = () => {
       const a = store.agreement(b.dataset.acc, me.id);
@@ -2835,7 +3088,7 @@ ${letter}
     box.querySelectorAll('[data-send]').forEach((b) => (b.onclick = () => { const v_ = b.closest('.icard').querySelector('[data-why]').value.trim(); answer(b.dataset.send, b.dataset.w, v_ ? 'नहीं, ' + v_ : 'नहीं'); }));
     box.querySelectorAll('[data-mic]').forEach((b) => (b.onclick = () => listen((t) => { if (D.classifyReply(t)) answer(b.dataset.mic, b.dataset.w, t); else toast('"हाँ, सही है" या "नहीं" बोलिए'); }, (st) => b.classList.toggle('listening', st === 'on'))));
     if (open) { const el = document.getElementById(open); if (el) el.focus(); }
-    const typingAdd = (document.activeElement && ['wCode', 'ckRate', 'ckSite'].includes(document.activeElement.id)) || document.querySelector('.sheetx') || ($('#wOut') && $('#wOut').querySelector('#ckRate'));
+    const typingAdd = (document.activeElement && (['wCode', 'ckRate', 'ckSite'].includes(document.activeElement.id) || (document.activeElement.matches && document.activeElement.matches('[data-payin]')))) || document.querySelector('.sheetx') || ($('#wOut') && $('#wOut').querySelector('#ckRate'));
     if (!typingAdd) $('#cWorkers').innerHTML = `<div class="lcard addc"><h3><span>मज़दूर जोड़ें · Add worker</span></h3>
 <p class="small">मज़दूर से उसका 6 अक्षर का मज़दूर कोड लीजिए। · Ask the worker for their code.</p>
 <div class="vrow"><input class="code-input" id="wCode" maxlength="10" autocomplete="off" autocapitalize="characters" placeholder="कोड या मोबाइल">${micBtn('wCodeMic', 'कोड बोलें')}</div><div class="heardline"></div><div id="wOut"></div></div>`
@@ -2843,11 +3096,14 @@ ${letter}
       + (v.workers.length ? v.workers.map((w) => `<div class="lcard"><h3><span>${h(w.worker.name)}</span><span class="amt ${w.owed ? '' : 'zero'}">${w.owed ? rs(w.owed) + ' बाकी' : 'हिसाब साफ़'}</span></h3>
 <div class="days"><b>${w.days}</b> दिन काम${w.confirmedDays ? `, <b>${w.confirmedDays}</b> की आपने पुष्टि की` : ''}${w.firstDay ? ` · ${h(D.dateHi(w.firstDay))} से` : ''}</div>
 <div class="small">रेट ${rs(w.link.rate)} रोज़${w.link.terms ? ' · ' + CYC[w.link.terms.cycle] : ''}${w.link.site ? ' · ' + h(w.link.site) : ''} · <a href="tel:${h(w.worker.phone)}">${h(w.worker.phone)}</a>${w.pending ? ` · ${w.pending} पुष्टि बाकी` : ''}${w.disputed ? ` · ${w.disputed} विवाद` : ''}</div>
+<div class="paybox"><div class="vrow"><input class="onb-input" inputmode="numeric" placeholder="₹ दिए · paid" data-payin="${w.worker.id}"><button type="button" class="micsm" data-paymicc="${w.worker.id}" aria-label="रकम बोलें">${MIC}</button><button class="yesb" data-paygo="${w.worker.id}">भुगतान दर्ज</button></div>${w.payments.length ? `<div class="payhist">${w.payments.slice(0, 4).map((p) => `${rs(p.amount)} · ${h(p.atHi)} · ${p.status === 'confirmed' ? 'मज़दूर ने माना ✓' : p.status === 'disputed' ? 'मज़दूर ने कहा नहीं मिला' : 'मज़दूर की पुष्टि बाकी'}`).join('<br>')}</div>` : ''}</div>
 ${w.overdue.amount ? `<div class="late">भुगतान की तारीख़ निकल चुकी: <b>${rs(w.overdue.amount)}</b>, ${w.overdue.days} दिन से (${h(w.overdue.sinceHi)})</div>` : ''}<button class="kbtn" data-karar="${w.link.id}">करार देखें · Agreement</button>
 ${w.entries.slice(0, 8).map((e) => `<div class="entry"><span><b>${h(e.dateHi)}</b>${e.site ? ', ' + h(e.site) : ''}</span>${stampFor(e)}<span class="sub2">तय ${rs(e.agreed)}, दिए ${rs((e.paid || 0) + (e.advance || 0))}, बाकी ${rs(e.due)}</span></div>`).join('')}</div>`).join('')
       : `<div class="empty"><b>अभी कोई मज़दूर नहीं जुड़ा।</b><br>ऊपर मज़दूर का कोड डालिए, या "मेरा कोड" से अपना कोड मज़दूरों को दीजिए।</div>`);
     if (!typingAdd) addWorker();
     $('#cWorkers').querySelectorAll('[data-karar]').forEach((b) => (b.onclick = () => kararView(b.dataset.karar, () => contractor('workers'))));
+    $('#cWorkers').querySelectorAll('[data-paymicc]').forEach((b) => voiceInto(b, $('#cWorkers').querySelector(`[data-payin="${b.dataset.paymicc}"]`), 'num'));
+    $('#cWorkers').querySelectorAll('[data-paygo]').forEach((b) => (b.onclick = () => { const inp = $('#cWorkers').querySelector(`[data-payin="${b.dataset.paygo}"]`); const r = store.recordPayment(me.id, b.dataset.paygo, inp.value, { said: lastHeard || null, via: Date.now() - lastVoiceFill < 30000 ? 'voice' : 'tap' }); toast(r.hi || ''); speak(r.hi || '', null, r.en); if (r.ok) { inp.value = ''; cRefresh(); } }));
     const share = `दिहाड़ी डायरी में मेरा ठेकेदार कोड: *${me.code}*\nऐप में "ठेकेदार जोड़ें" में यह कोड डालिए। — ${me.name}${me.firm ? ', ' + me.firm : ''}`;
     $('#cCode').innerHTML = `<div class="codebox"><div class="en">आपका ठेकेदार कोड · Your contractor code</div><div class="bigcode" aria-label="${me.code.split('').join(' ')}">${me.code}</div>
 <p>मज़दूर ऐप में <b>"ठेकेदार जोड़ें"</b> में यह कोड डालेंगे और रेट लिखेंगे। आपके "हाँ" दबाने पर वो जुड़ जाएँगे।</p><p class="en">Workers enter this code and their rate; they are linked when you accept.</p>
@@ -2891,10 +3147,10 @@ ${w.entries.slice(0, 8).map((e) => `<div class="entry"><span><b>${h(e.dateHi)}</
     if (me.role === 'worker') {
       if (!$('#wDue')) return;
       for (const n of store.takeNotifications(me.id)) { bot(n); speak(n.hi, null, n.en); }
-      const typing = (document.activeElement && ['codeIn', 'wkRate', 'wkSite'].includes(document.activeElement.id)) || document.querySelector('.sheetx') || ($('#codeOut') && $('#codeOut').querySelector('#wkRate'));
+      const typing = (document.activeElement && (['codeIn', 'wkRate', 'wkSite'].includes(document.activeElement.id) || (document.activeElement.matches && document.activeElement.matches('[data-dctr]')))) || document.querySelector('.sheetx') || ($('#codeOut') && $('#codeOut').querySelector('#wkRate'));
       if (!typing) wRefresh();
     } else {
-      const typing = (document.activeElement && document.activeElement.matches && document.activeElement.matches('[data-why], #wCode, #ckRate, #ckSite')) || document.querySelector('.sheetx');
+      const typing = (document.activeElement && document.activeElement.matches && document.activeElement.matches('[data-why], #wCode, #ckRate, #ckSite, [data-payin]')) || document.querySelector('.sheetx');
       if (!typing) cRefresh();
     }
   }
