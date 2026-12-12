@@ -10,6 +10,16 @@ Built for the Scaler x Wispr Flow "India Runs on Voice" hackathon by Swapnil Por
 
 Work on a site is agreed by word of mouth. At the end of the week the contractor pays less, or late, or not at all, and the worker has nothing to show. Since the Labour Codes came into force on 21 Nov 2025 every worker must get an appointment letter and wages on time, but a written letter is of no use to someone who cannot read it.
 
+## Onboarding for people who cannot read
+
+- **Welcome screen** with a picture of the diary, three plain points with icons, a big "सुनें" button that explains the app aloud, and a Hindi / English switch.
+- **Role cards** with pictures (worker or contractor), each readable aloud.
+- **Sign-up by voice:** a speaker button on every question, a mic on every field (name, mobile number, area), spoken error messages, a 3-step progress bar. No Aadhaar, bank details or photos.
+- **PIN** by keypad or spoken.
+- **Success screen** with the person's code (read aloud on tap) and the next three steps.
+- **Getting-started checklist** inside the app (add contractor and agree the rate, speak today's work, get the first green stamp; for contractors: share code, accept first agreement, confirm first entry), until each is done.
+- Example sentences adapt to the person: a new worker sees "add a contractor" first.
+
 ## What it does
 
 **For the worker**

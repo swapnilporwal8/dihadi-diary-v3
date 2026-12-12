@@ -433,6 +433,57 @@ body.shell { overflow: auto; }
 .gd-tab td, .gd-tab th { border: 1px solid var(--line); padding: 5px 7px; text-align: left; }
 .lgv { display: flex; gap: 8px; }
 .instbtn { display: none !important; }
+/* ---------- onboarding ---------- */
+.ob-hero { display: grid; place-items: center; margin: -6px 0 -4px; }
+.ob-art { width: min(100%, 300px); height: auto; filter: drop-shadow(0 8px 14px rgba(90,18,18,.18)); }
+.ob-listen { align-self: center; display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 22px; border-radius: 999px; border: 2px solid var(--ink); background: #fff; font-weight: 600; font-size: 16.5px; }
+.ob-listen svg { color: var(--cover); }
+.ob-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.ob-points li { display: grid; grid-template-columns: 48px 1fr; gap: 12px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.ob-points i { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--marigold); color: var(--cover-dk); }
+.ob-points i.g { background: var(--wash-g); color: var(--stamp-g); } .ob-points i.r { background: var(--wash-r); color: var(--stamp-r); }
+.ob-points b { display: block; font-size: 17px; line-height: 1.4; } .ob-points span { font-size: 14px; color: var(--muted); line-height: 1.45; }
+.ob-q { display: flex; align-items: center; gap: 10px; } .ob-q h2 { flex: 1; }
+.saybtn { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--ink); background: #fff; display: grid; place-items: center; color: var(--cover); }
+.saybtn:active { background: var(--marigold); }
+.ob-field { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: -6px; }
+.ob-field .saybtn { width: 34px; height: 34px; }
+.ob-role { display: grid; grid-template-columns: 72px 1fr; gap: 14px; align-items: center; text-align: left; width: 100%; min-height: 104px; padding: 14px; border-radius: 16px; border: 2px solid var(--line); background: #fff; box-shadow: 0 2px 0 rgba(27,36,51,.06); }
+.ob-role.w { border-color: var(--marigold); background: #fffaf0; } .ob-role.c { border-color: var(--ink); }
+.ob-role .art { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; background: #fff; border: 1px solid var(--line); }
+.ob-role b { display: block; font-family: var(--serif); font-size: 21px; font-weight: 800; line-height: 1.4; padding-top: 4px; }
+.ob-role small { font-size: 14.5px; color: var(--muted); line-height: 1.45; }
+.ob-role:active { transform: translateY(2px); }
+.ob-prog { display: grid; justify-items: end; gap: 4px; color: #fff; font-size: 13px; font-weight: 600; }
+.ob-done { display: grid; place-items: center; width: 96px; height: 96px; margin: 4px auto 0; border-radius: 50%; background: var(--wash-g); color: var(--stamp-g); border: 3px solid var(--stamp-g); }
+.ob-pinrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: -6px; }
+.ob-pinrow .kbtn { margin: 0; min-height: 36px; }
+.kbtn.on { background: var(--stamp-r); color: #fff; border-color: var(--stamp-r); }
+.ob-demo { background: #fff; border: 1px dashed #b8c1cf; border-radius: 10px; padding: 8px 12px; }
+.ob-demo summary { cursor: pointer; font-weight: 600; min-height: 32px; display: flex; align-items: center; }
+.ob-demos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 4px; }
+.ob-demos button { display: flex; align-items: center; gap: 8px; text-align: left; border: 1.5px solid var(--line); background: #fff; border-radius: 10px; padding: 7px 8px; min-height: 52px; }
+.ob-demos button.on { border-color: var(--ink); background: #f4f6f9; }
+.ob-demos .av { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-family: var(--serif); font-weight: 800; padding-top: 3px; }
+.ob-demos .av.w { background: var(--marigold); color: var(--cover-dk); } .ob-demos .av.c { background: var(--ink); color: #fff; }
+.ob-demos b { display: block; font-size: 15px; } .ob-demos small { font-size: 12px; color: var(--muted); }
+.ob-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 10px; }
+.ob-links .onb-back { font-size: 13.5px; padding: 4px 2px; }
+.onb-steps li > div { display: grid; gap: 2px; }
+.ob-start { background: #fff; border: 2px solid var(--marigold); border-radius: 12px; padding: 10px 12px; margin: 2px 0 12px; display: grid; gap: 8px; }
+.ob-start .row { display: flex; align-items: center; gap: 8px; } .ob-start .row b { flex: 1; font-family: var(--serif); font-size: 17px; padding-top: 3px; }
+.ob-start .row > span { font-size: 13px; color: var(--muted); }
+.ob-start .saybtn { width: 32px; height: 32px; }
+.ob-x { border: 0; background: none; color: var(--muted); font-size: 16px; width: 32px; height: 32px; }
+.ob-start .bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; } .ob-start .bar i { display: block; height: 100%; background: var(--stamp-g); }
+.ob-start ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ob-start li > button, .ob-start li > span { width: 100%; display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: center; text-align: left; border: 0; background: none; padding: 4px 0; font-size: 15.5px; }
+.ob-start li > button { cursor: pointer; } .ob-start li > button::after { content: "›"; position: absolute; right: 18px; color: var(--muted); }
+.ob-start li { position: relative; }
+.ob-start li i { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #b8c1cf; display: grid; place-items: center; font-style: normal; font-size: 14px; font-weight: 700; }
+.ob-start li.done i { background: var(--stamp-g); border-color: var(--stamp-g); color: #fff; }
+.ob-start li.done span { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+.ob-start small { display: block; font-size: 12.5px; color: var(--muted); text-decoration: none; }
 .scorebar { display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 46px; border-bottom: 1px solid var(--line); background: #fff; font-size: 14px; }
 .scorebar b { font-family: var(--serif); font-size: 18px; padding-top: 3px; }
 .scorebar.good b { color: var(--stamp-g); } .scorebar.mid b { color: var(--marigold-dk); } .scorebar.bad b { color: var(--stamp-r); }
@@ -2745,88 +2796,170 @@ ${mw(a.minWage)}
     : e.contractorId ? '<span class="pill worker">पुष्टि बाकी</span>' : '<span class="pill worker">जुड़े नहीं</span>');
   function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); }
 
-  // ---------- login, sign up, forgot ----------
+  // ---------- onboarding: welcome, role, profile by voice, PIN, success; login ----------
+  // Every screen can be heard (speaker buttons), every field can be spoken, and a person who
+  // cannot read can get through sign-up by listening and tapping the big buttons.
+  const ICON = {
+    spk: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>',
+    mic: '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2z"/></svg>',
+    stamp: '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>',
+    help: '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3zm-1 14-4-4 1.4-1.4L11 13.2l4.6-4.6L17 10l-6 6z"/></svg>',
+    helmet: '<svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><path fill="#f4a300" d="M10 40a22 22 0 0 1 44 0z"/><rect x="6" y="40" width="52" height="7" rx="3.5" fill="#b97a00"/><rect x="29" y="16" width="6" height="16" rx="3" fill="#b97a00"/><circle cx="32" cy="52" r="0" fill="none"/></svg>',
+    board: '<svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><rect x="14" y="10" width="36" height="46" rx="5" fill="#1b2433"/><rect x="18" y="16" width="28" height="36" rx="2" fill="#fffefa"/><rect x="24" y="6" width="16" height="9" rx="3" fill="#5b6575"/><path d="M22 26h14M22 33h20M22 40h12" stroke="#1b2433" stroke-width="3" stroke-linecap="round"/><path d="m36 44 4 4 7-8" stroke="#1f7a45" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  };
+  const HERO = `<svg class="ob-art" viewBox="0 0 320 190" role="img" aria-label="बही-खाता, माइक और पक्की मुहर · a ledger, a microphone and a confirmed stamp">
+<rect x="34" y="28" width="236" height="148" rx="12" fill="#5a1212"/><rect x="40" y="22" width="224" height="148" rx="10" fill="#8f1d1d"/>
+<rect x="52" y="34" width="96" height="124" rx="4" fill="#fffefa"/><rect x="156" y="34" width="96" height="124" rx="4" fill="#fffefa"/>
+<path d="M62 34v124M166 34v124" stroke="#eab0ab" stroke-width="1.5"/>
+<g stroke="#dce3ee" stroke-width="1.5"><path d="M52 58h96M52 78h96M52 98h96M52 118h96M52 138h96M156 58h96M156 78h96M156 98h96M156 118h96M156 138h96"/></g>
+<g fill="#1b2433"><rect x="70" y="50" width="58" height="5" rx="2.5"/><rect x="70" y="70" width="44" height="5" rx="2.5"/><rect x="70" y="90" width="64" height="5" rx="2.5"/><rect x="174" y="50" width="52" height="5" rx="2.5"/><rect x="174" y="70" width="36" height="5" rx="2.5"/></g>
+<g transform="rotate(-10 214 118)"><rect x="180" y="98" width="70" height="36" rx="6" fill="none" stroke="#1f7a45" stroke-width="4"/><text x="215" y="123" text-anchor="middle" font-family="Martel, serif" font-weight="800" font-size="19" fill="#1f7a45">पक्की ✓</text></g>
+<circle cx="276" cy="150" r="30" fill="#f4a300"/><circle cx="276" cy="150" r="30" fill="none" stroke="#b97a00" stroke-width="4"/>
+<rect x="268" y="132" width="16" height="26" rx="8" fill="#6e1414"/><path d="M262 150a14 14 0 0 0 28 0" stroke="#6e1414" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M276 164v6" stroke="#6e1414" stroke-width="3.5" stroke-linecap="round"/>
+<g stroke="#f4a300" stroke-width="3" stroke-linecap="round" fill="none" opacity=".8"><path d="M232 138a30 30 0 0 0 0 24"/><path d="M222 132a42 42 0 0 0 0 36"/></g></svg>`;
+  const sayBtn = (hi, en, label = 'सुनें') => `<button type="button" class="saybtn" data-say-hi="${h(hi)}" data-say-en="${h(en || '')}" aria-label="${label} · Listen">${ICON.spk}</button>`;
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.saybtn'); if (b) speak(b.dataset.sayHi, null, b.dataset.sayEn || null); });
+  const seen = { get: () => { try { return localStorage.getItem('dd-welcome') === '1'; } catch (e) { return false; } }, set: () => { try { localStorage.setItem('dd-welcome', '1'); } catch (e) { /* blocked */ } } };
+
   function auth(mode, ctx = {}) {
     me = null; sess.set(null);
+    if (mode === 'welcome') return welcome();
     if (mode === 'login') return login(ctx);
     if (mode === 'role') return role();
     if (mode === 'profile') return profile(ctx);
     if (mode === 'pin') return choosePin(ctx);
     if (mode === 'forgot') return forgot(ctx);
   }
-  function sheet(inner, foot, cls = '') {
-    app.innerHTML = `<div class="onb-sheet v2sheet ${cls}"><div class="onb-cover"><div><div class="title" style="color:#fff">दिहाड़ी डायरी</div><div class="sub" style="color:#fff;opacity:.85">मज़दूरी का पक्का हिसाब · Wages on record</div></div></div><div class="onb-body">${inner}</div><div class="onb-foot">${foot}</div></div>`;
+  function sheet(inner, foot, cls = '', step = 0, total = 0) {
+    app.innerHTML = `<div class="onb-sheet v2sheet ${cls}"><div class="onb-cover"><div><div class="title" style="color:#fff">दिहाड़ी डायरी</div><div class="sub" style="color:#fff;opacity:.85">मज़दूरी का पक्का हिसाब · Wages on record</div></div>
+${total ? `<div class="ob-prog" aria-label="कदम ${step} / ${total}"><span>${step}/${total}</span><div class="onb-dots">${Array.from({ length: total }, (_, i) => `<i class="${i < step ? 'on' : ''}"></i>`).join('')}</div></div>` : `<button class="chip vlchip" id="obLang" aria-label="भाषा · language">${VL === 'en' ? 'English' : 'हिंदी'}</button>`}</div>
+<div class="onb-body">${inner}</div><div class="onb-foot">${foot}</div></div>`;
+    const lb = $('#obLang'); if (lb) lb.onclick = () => { VL = VL === 'en' ? 'hi' : 'en'; try { localStorage.setItem('dd-vl', VL); } catch (e) { /* blocked */ } document.body.classList.toggle('show-en', VL === 'en'); lb.textContent = VL === 'en' ? 'English' : 'हिंदी'; speak('अब हिंदी में।', null, 'Now in English.'); };
   }
-  function login(ctx) {
-    const pane = params.get('pane');
-    const demos = store.DEMO.filter((d) => !pane || d.role === pane);
-    sheet(`<h2>लॉगिन · Log in</h2>
-<label class="onb-label" for="lgPhone">मोबाइल नंबर · Mobile</label>
-<div class="lgv"><input class="onb-input" id="lgPhone" inputmode="numeric" maxlength="18" placeholder="98765 43210" value="${h(ctx.phone || '')}">${micBtn('lgPhMic', 'नंबर बोलें')}</div><div class="heardline"></div>
-<p class="onb-label">PIN <button type="button" class="kbtn" id="lgPinMic" style="margin:0 0 0 8px;min-height:32px">PIN बोलकर डालें · say PIN</button></p><div id="lgPad"></div>
-<div class="demo-acc"><div class="en">डेमो खाते · Demo accounts (tap to fill)</div>${demos.map((d) => `<button type="button" data-ph="${d.phone}" data-pin="${d.pin}"><b>${h(d.name)}</b> ${d.role === 'worker' ? 'मज़दूर' : 'ठेकेदार'} · PIN ${d.pin}</button>`).join('')}</div>`,
-    `<button class="onb-alt instbtn" onclick="window.dihadiInstall()" style="justify-content:center;align-items:center">फ़ोन पर ऐप की तरह इंस्टॉल करें · Install app</button><button class="onb-next go" id="lgNew">नया खाता बनाएँ · Create account</button><button class="onb-back" id="lgForgot">PIN भूल गए? · Forgot PIN</button><div class="row2"><button class="onb-back" id="lgTest">सिस्टम जाँच · System check</button><button class="onb-back" id="lgSync">क्लाउड सिंक · Cloud sync</button><button class="onb-back" id="lgGuide">गाइड · Guide</button></div>`);
-    $('#lgTest').onclick = () => window.dihadiSelfTest && window.dihadiSelfTest(true);
-    $('#lgSync').onclick = () => window.dihadiSyncSheet(() => location.reload());
-    $('#lgGuide').onclick = () => window.dihadiGuide();
-    const pad = window.Keypad($('#lgPad'), { onDone: (p) => {
-      const out = store.login($('#lgPhone').value, p);
-      if (out.user) return enter(out.user);
-      if (out.error === 'wait') return pad.disable(out.seconds);
-      pad.error(out.hi + ' · ' + out.en);
-    } });
-    app.querySelectorAll('[data-ph]').forEach((b) => (b.onclick = () => { $('#lgPhone').value = b.dataset.ph; pad.clear(); }));
-    voiceInto($('#lgPhMic'), $('#lgPhone'), 'digits');
-    $('#lgPinMic').onclick = () => listen((t) => { const d = VX.spokenDigits(t).slice(0, 4); if (d.length < 4) return pad.error('4 अंक बोलिए · say 4 digits'); const out = store.login($('#lgPhone').value, d); if (out.user) return enter(out.user); if (out.error === 'wait') return pad.disable(out.seconds); pad.error(out.hi + ' · ' + out.en); }, (st) => $('#lgPinMic').classList.toggle('on', st === 'on'));
-    $('#lgNew').onclick = () => auth('role');
-    $('#lgForgot').onclick = () => auth('forgot', { phone: $('#lgPhone').value });
+
+  function welcome() {
+    const intro = { hi: 'नमस्ते! दिहाड़ी डायरी में आपका स्वागत है। रोज़ शाम बोलकर अपने काम का हिसाब लिखिए। ठेकेदार हाँ कहे तो हिसाब पक्का। पैसा रुके तो ऐप शिकायत पत्र बनाकर मदद दिलाता है। पढ़ना-लिखना ज़रूरी नहीं, सब बोलकर होता है। शुरू करने के लिए पीला बटन दबाइए।', en: 'Welcome to Dihadi Diary. Each evening, speak your day\'s work. When the contractor says yes, it is on record. If wages are held back, the app makes a complaint letter and points you to help. No reading needed. Tap the yellow button to start.' };
+    sheet(`<div class="ob-hero">${HERO}</div>
+<h1 class="v2h1" style="text-align:center;margin-top:0">दिहाड़ी डायरी</h1>
+<p style="text-align:center">मज़दूरी का पक्का हिसाब, आपकी आवाज़ में</p><p class="en" style="text-align:center">Your wages on record, in your own voice</p>
+<button type="button" class="ob-listen" id="obListen">${ICON.spk}<span>सुनें: ऐप क्या करता है · Listen</span></button>
+<ul class="ob-points">
+<li><i>${ICON.mic}</i><div><b>बोलकर लिखिए</b><span>रोज़ शाम बस 10 सेकंड। पढ़ना-लिखना ज़रूरी नहीं। · Speak your day in 10 seconds.</span></div></li>
+<li><i class="g">${ICON.stamp}</i><div><b>ठेकेदार की हाँ, हिसाब पक्का</b><span>बोलकर करार, हर दिन की पुष्टि। · Voice-signed agreement, every day confirmed.</span></div></li>
+<li><i class="r">${ICON.help}</i><div><b>पैसा रुके तो मदद</b><span>शिकायत पत्र, हेल्पलाइन, लेबर कार्ड का प्रमाण पत्र। · Complaint letter, helplines, labour-card certificate.</span></div></li></ul>`,
+    `<button class="onb-next go" id="obStart">शुरू करें · Get started</button><button class="onb-alt" id="obLogin">मेरा खाता है: लॉगिन · I have an account</button>`);
+    $('#obListen').onclick = () => speak(intro.hi, null, intro.en);
+    $('#obStart').onclick = () => { seen.set(); auth('role'); };
+    $('#obLogin').onclick = () => { seen.set(); auth('login'); };
   }
+
   function role() {
-    sheet(`<h1 class="v2h1">दिहाड़ी डायरी</h1><p>मज़दूरी का पक्का हिसाब, आपकी आवाज़ में। मज़दूर और ठेकेदार दोनों के लिए।</p><p class="en">Wages on record, in your own voice. For workers and contractors.</p><h2 style="margin-top:8px">आप कौन हैं?</h2>`,
-      `<button class="onb-next go" id="rW">मैं मज़दूर हूँ · I'm a worker</button><button class="onb-alt" id="rC">मैं ठेकेदार हूँ · I'm a contractor</button><button class="onb-back" id="rBack">← लॉगिन · Log in</button>`);
+    sheet(`<div class="ob-q"><h2>आप कौन हैं? · Who are you?</h2>${sayBtn('आप कौन हैं? मज़दूर हैं तो ऊपर वाला पीला कार्ड दबाइए। ठेकेदार हैं तो नीचे वाला कार्ड दबाइए।', 'Who are you? Tap the top card if you are a worker, the bottom card if you are a contractor.')}</div>
+<button type="button" class="ob-role w" id="rW"><span class="art">${ICON.helmet}</span><span><b>मैं मज़दूर हूँ</b><small>रोज़ का काम और मज़दूरी लिखूँगा · I'm a worker</small></span></button>
+<button type="button" class="ob-role c" id="rC"><span class="art">${ICON.board}</span><span><b>मैं ठेकेदार हूँ</b><small>मज़दूर जोड़ूँगा, हिसाब की पुष्टि करूँगा · I'm a contractor</small></span></button>
+<p class="en" style="text-align:center">कोई आधार, बैंक या फ़ोटो नहीं माँगा जाता। · No Aadhaar, bank details or photos.</p>`,
+    `<button class="onb-back" id="rBack">← पीछे · Back</button>`, '', 1, 3);
     $('#rW').onclick = () => auth('profile', { role: 'worker', form: {} });
     $('#rC').onclick = () => auth('profile', { role: 'contractor', form: {} });
-    $('#rBack').onclick = () => auth('login');
+    $('#rBack').onclick = () => auth('welcome');
   }
+
   function profile(ctx) {
     const f = ctx.form || {}, err = ctx.errors || {}, isW = ctx.role === 'worker';
     const e = (k) => (err[k] ? `<p class="onb-bad">${h(err[k])}</p>` : '');
-    sheet(`<h2>${isW ? 'अपने बारे में' : 'ठेकेदार खाता'}</h2><p class="en">${isW ? 'About you. No Aadhaar, bank details or photos.' : 'Contractor account. You will get a code to give your workers.'}</p>
-<label class="onb-label" for="pfName">नाम · Name</label><input class="onb-input" id="pfName" value="${h(f.name || '')}" placeholder="${isW ? 'जैसे: सुरेश कुमार' : 'जैसे: पप्पू'}">${e('name')}
-<label class="onb-label" for="pfPhone">मोबाइल नंबर (व्हाट्सऐप) · Mobile</label><input class="onb-input" id="pfPhone" inputmode="numeric" maxlength="18" value="${h(f.phone || '')}" placeholder="98765 43210">${e('phone')}
-${isW ? `<div class="onb-label">क्या काम करते हैं? · Kind of work</div><div class="onb-chips" id="pfWork">${Object.entries(WORK).map(([k, v]) => `<button type="button" data-v="${k}" class="${f.work === k ? 'on' : ''}">${v}</button>`).join('')}</div>`
+    sheet(`<div class="ob-q"><h2>${isW ? 'अपने बारे में बताइए' : 'ठेकेदार खाता'}</h2>${sayBtn(isW ? 'अपना नाम और मोबाइल नंबर बताइए। हर सवाल के पास माइक है, दबाकर बोलिए।' : 'अपना नाम और मोबाइल नंबर बताइए। फ़र्म का नाम चाहें तो। माइक दबाकर बोल सकते हैं।', 'Tell us your name and mobile number. Each question has a mic: tap and speak.')}</div>
+<p class="en">${isW ? 'Two questions. Tap the mic and speak, or type.' : 'Your workers will add you with the code you get next.'}</p>
+<div class="ob-field"><label class="onb-label" for="pfName">आपका नाम? · Name</label>${sayBtn('आपका नाम क्या है? माइक दबाकर बोलिए।', 'What is your name? Tap the mic and say it.')}</div>
+<div class="vrow"><input class="onb-input" id="pfName" value="${h(f.name || '')}" placeholder="${isW ? 'जैसे: सुरेश कुमार' : 'जैसे: पप्पू'}" autocomplete="name">${micBtn('pfNameMic', 'नाम बोलें')}</div>${e('name')}
+<div class="ob-field"><label class="onb-label" for="pfPhone">मोबाइल नंबर? · Mobile</label>${sayBtn('आपका मोबाइल नंबर क्या है? दस अंक बोलिए।', 'Your mobile number? Say the ten digits.')}</div>
+<div class="vrow"><input class="onb-input" id="pfPhone" inputmode="numeric" maxlength="18" value="${h(f.phone || '')}" placeholder="98765 43210" autocomplete="tel">${micBtn('pfPhoneMic', 'नंबर बोलें')}</div>${e('phone')}
+<div class="heardline"></div>
+${isW ? `<div class="ob-field"><span class="onb-label">क्या काम करते हैं? (चाहें तो) · Work</span>${sayBtn('आप क्या काम करते हैं? नीचे से चुनिए, या छोड़ दीजिए।', 'What work do you do? Pick one, or skip.')}</div><div class="onb-chips" id="pfWork">${Object.entries(WORK).map(([k, v]) => `<button type="button" data-v="${k}" class="${f.work === k ? 'on' : ''}">${v}</button>`).join('')}</div>`
   : `<label class="onb-label" for="pfFirm">फ़र्म (चाहें तो) · Firm, optional</label><input class="onb-input" id="pfFirm" value="${h(f.firm || '')}" placeholder="जैसे: पप्पू कंस्ट्रक्शन">`}
-<label class="onb-label" for="pfArea">इलाका (चाहें तो) · Area, optional</label><input class="onb-input" id="pfArea" value="${h(f.area || '')}" placeholder="जैसे: नोएडा">`,
-    `<button class="onb-next go" id="pfNext">आगे बढ़ें · Next</button><button class="onb-back" id="pfBack">← पीछे · Back</button>`);
+<label class="onb-label" for="pfArea">इलाका (चाहें तो) · Area, optional</label><div class="vrow"><input class="onb-input" id="pfArea" value="${h(f.area || '')}" placeholder="जैसे: दिल्ली">${micBtn('pfAreaMic', 'इलाका बोलें')}</div>`,
+    `<button class="onb-next go" id="pfNext">आगे बढ़ें · Next</button><button class="onb-back" id="pfBack">← पीछे · Back</button>`, '', 2, 3);
+    const words = (inp) => (b) => { b.onclick = () => { if (!SR && !dict) return toast('आवाज़ के लिए Chrome खोलें'); listen((t) => { inp.value = t.replace(/^(मेरा नाम|मेरा नाम है|नाम|my name is|i am)\s*/i, '').replace(/\s*(है|हूँ|hai|hoon)\.?$/i, '').trim(); $('.heardline').textContent = `सुना: “${t}”`; }, (st) => b.classList.toggle('listening', st === 'on')); }; };
+    words($('#pfName'))($('#pfNameMic')); words($('#pfArea'))($('#pfAreaMic'));
+    voiceInto($('#pfPhoneMic'), $('#pfPhone'), 'digits');
     if (isW) app.querySelectorAll('#pfWork button').forEach((b) => (b.onclick = () => { f.work = f.work === b.dataset.v ? null : b.dataset.v; app.querySelectorAll('#pfWork button').forEach((x) => x.classList.toggle('on', x.dataset.v === f.work)); }));
     $('#pfBack').onclick = () => auth('role');
     $('#pfNext').onclick = () => {
       Object.assign(f, { name: $('#pfName').value.trim(), phone: $('#pfPhone').value.trim(), area: $('#pfArea').value.trim(), firm: isW ? null : $('#pfFirm').value.trim() });
       const errors = {};
-      if (!f.name) errors.name = 'नाम लिखिए। · Enter your name.';
-      if (!store.cleanPhone(f.phone)) errors.phone = '10 अंकों का मोबाइल नंबर लिखिए। · Enter a 10-digit mobile number.';
-      if (Object.keys(errors).length) return auth('profile', { ...ctx, form: f, errors });
+      if (!f.name) errors.name = 'नाम बताइए। · Enter your name.';
+      if (!store.cleanPhone(f.phone)) errors.phone = '10 अंकों का मोबाइल नंबर बताइए। · Enter a 10-digit mobile number.';
+      if (Object.keys(errors).length) { speak(Object.values(errors).map((x) => x.split(' · ')[0]).join(' '), null, 'Please fill in your name and a 10-digit number.'); return auth('profile', { ...ctx, form: f, errors }); }
       auth('pin', { ...ctx, form: f });
     };
   }
+
   function choosePin(ctx) {
-    sheet(`<h2>${ctx.first ? 'PIN दोबारा डालिए' : '4 अंकों का PIN चुनिए'}</h2><p class="en">${ctx.first ? 'Enter the same PIN again.' : 'You will log in with your mobile number and this PIN.'}</p><div id="pinPad"></div>`,
-      `<button class="onb-back" id="pnBack">← पीछे · Back</button>`);
+    const askHi = ctx.first ? 'वही चार अंक फिर से दबाइए या बोलिए।' : 'अब चार अंक का गुप्त PIN चुनिए। हर बार इसी से खोलेंगे। किसी को मत बताइए।';
+    sheet(`<div class="ob-q"><h2>${ctx.first ? 'PIN दोबारा डालिए' : '4 अंक का PIN चुनिए'}</h2>${sayBtn(askHi, ctx.first ? 'Enter the same four digits again.' : 'Choose a secret four-digit PIN. Do not tell anyone.')}</div>
+<p class="en">${ctx.first ? 'Enter the same PIN again.' : 'You will open the app with your mobile number and this PIN. Keep it secret.'}</p>
+<button type="button" class="kbtn" id="pnVoice" style="align-self:center">${ICON.mic.replace('26', '18').replace('26', '18')} PIN बोलकर डालें · say it</button><div id="pinPad"></div>`,
+      `<button class="onb-back" id="pnBack">← पीछे · Back</button>`, '', 3, 3);
     $('#pnBack').onclick = () => auth('profile', { ...ctx, first: null });
-    const pad = window.Keypad($('#pinPad'), { onDone: (p) => {
+    const done = (p) => {
       if (!ctx.first) return choosePin({ ...ctx, first: p });
-      if (p !== ctx.first) { choosePin({ ...ctx, first: null }); return $('.kp-msg') && ($('.kp-msg').textContent = 'दोनों PIN अलग थे। फिर से चुनिए। · They did not match.'); }
+      if (p !== ctx.first) { choosePin({ ...ctx, first: null }); speak('दोनों PIN अलग थे। फिर से चुनिए।', null, 'They did not match. Choose again.'); return $('.kp-msg') && ($('.kp-msg').textContent = 'दोनों PIN अलग थे। फिर से चुनिए। · They did not match.'); }
       const out = store.signup(ctx.role, ctx.form, p);
       if (out.errors) { const errors = {}; for (const x of out.errors) errors[x.field] = x.hi + ' · ' + x.en; return auth('profile', { ...ctx, first: null, errors }); }
-      enter(out.user, true);
+      me = out.user; sess.set(out.user); success(out.user);
+    };
+    window.Keypad($('#pinPad'), { onDone: done });
+    $('#pnVoice').onclick = () => listen((t) => { const d = VX.spokenDigits(t).slice(0, 4); if (d.length === 4) done(d); else toast('4 अंक बोलिए · say 4 digits'); }, () => {});
+  }
+
+  function success(u) {
+    const isW = u.role === 'worker';
+    const code = u.code.split('').join(', ');
+    const hi = isW ? `बधाई हो ${u.name}! आपका खाता बन गया। आपका कोड है: ${code}। अब अपने ठेकेदार को जोड़िए और करार कीजिए।` : `बधाई हो ${u.name}! आपका ठेकेदार खाता बन गया। आपका कोड है: ${code}। यह कोड अपने मज़दूरों को दीजिए।`;
+    sheet(`<div class="ob-done">${ICON.stamp.replace(/26/g, '56')}</div>
+<h1 class="v2h1" style="text-align:center;margin-top:0">खाता बन गया!</h1><p style="text-align:center">${h(u.name)} · ${isW ? 'मज़दूर' : 'ठेकेदार'}</p>
+<div class="codebox"><div class="en">आपका कोड · Your code</div><div class="bigcode" aria-label="${u.code.split('').join(' ')}">${u.code}</div><button class="onb-alt" id="okSay">${ICON.spk} कोड सुनें · Hear it</button></div>
+<div class="ob-q"><h2>आगे क्या? · What next</h2>${sayBtn(hi, isW ? 'Account ready. Next: add your contractor and agree the rate.' : 'Account ready. Next: share your code with your workers.')}</div>
+<ol class="onb-steps">${isW ? `<li><div><b>ठेकेदार जोड़िए</b><span>उनका कोड या मोबाइल नंबर बोलिए, रेट तय कीजिए, करार सुनकर “हाँ” बोलिए।</span></div></li><li><div><b>रोज़ शाम बोलिए</b><span>पीला माइक दबाकर: “आज 700 तय था, 300 मिला”।</span></div></li><li><div><b>ठेकेदार “हाँ” कहे, हिसाब पक्का</b><span>पैसा रुके तो “पैसे नहीं मिले” बोलिए।</span></div></li>`
+  : `<li><div><b>कोड मज़दूरों को दीजिए</b><span>व्हाट्सऐप पर भेजिए या बोलकर बताइए।</span></div></li><li><div><b>करार मंज़ूर कीजिए</b><span>मज़दूर का करार सुनकर “हाँ, मंज़ूर है” बोलिए।</span></div></li><li><div><b>रोज़ की एंट्री की पुष्टि</b><span>“हाँ, सही है” या “नहीं, 600 तय था”।</span></div></li>`}</ol>`,
+    `<button class="onb-next go" id="okGo">${isW ? 'ठेकेदार जोड़ें · Add contractor' : 'कोड भेजें · Share code'}</button><button class="onb-alt" id="okLater">बाद में, ऐप खोलें · Open the app</button>`);
+    setTimeout(() => speak(hi, null, isW ? 'Account ready.' : 'Contractor account ready.'), 300);
+    $('#okSay').onclick = () => speak('आपका कोड है: ' + code, null, 'Your code is: ' + code);
+    $('#okGo').onclick = () => (isW ? worker('contractors', true) : contractor('code', true));
+    $('#okLater').onclick = () => (isW ? worker('talk', true) : contractor('inbox', true));
+  }
+
+  function login(ctx) {
+    const pane = params.get('pane');
+    const demos = store.DEMO.filter((d) => !pane || d.role === pane);
+    sheet(`<div class="ob-q"><h2>लॉगिन · Log in</h2>${sayBtn('अपना मोबाइल नंबर बोलिए या लिखिए, फिर चार अंक का PIN दबाइए।', 'Say or type your mobile number, then enter your four-digit PIN.')}</div>
+<div class="lgv"><input class="onb-input" id="lgPhone" inputmode="numeric" maxlength="18" placeholder="मोबाइल नंबर · 98765 43210" value="${h(ctx.phone || '')}" aria-label="मोबाइल नंबर · Mobile">${micBtn('lgPhMic', 'नंबर बोलें')}</div><div class="heardline"></div>
+<div class="ob-pinrow"><span class="onb-label">PIN</span><button type="button" class="kbtn" id="lgPinMic">${ICON.mic.replace(/26/g, '16')} PIN बोलें · say it</button></div><div id="lgPad"></div>
+<details class="ob-demo" open><summary>डेमो खाते · Demo accounts</summary><div class="ob-demos">${demos.map((d) => `<button type="button" data-ph="${d.phone}" data-pin="${d.pin}"><span class="av ${d.role === 'worker' ? 'w' : 'c'}">${h(d.name.slice(0, 1))}</span><span><b>${h(d.name)}</b><small>${d.role === 'worker' ? 'मज़दूर' : 'ठेकेदार'} · PIN ${d.pin}</small></span></button>`).join('')}</div><p class="en">एक दबाइए, नंबर भर जाएगा; फिर PIN। · Tap one to fill the number, then the PIN.</p></details>`,
+    `<button class="onb-next go" id="lgNew">नया खाता बनाएँ · Create account</button><button class="onb-alt instbtn" onclick="window.dihadiInstall()" style="justify-content:center;align-items:center">ऐप इंस्टॉल करें · Install app</button>
+<div class="ob-links"><button class="onb-back" id="lgForgot">PIN भूल गए?</button><button class="onb-back" id="lgGuide">गाइड</button><button class="onb-back" id="lgSync">क्लाउड सिंक</button><button class="onb-back" id="lgTest">सिस्टम जाँच</button><button class="onb-back" id="lgHello">परिचय</button></div>`);
+    $('#lgTest').onclick = () => window.dihadiSelfTest && window.dihadiSelfTest(true);
+    $('#lgSync').onclick = () => window.dihadiSyncSheet(() => location.reload());
+    $('#lgGuide').onclick = () => window.dihadiGuide();
+    $('#lgHello').onclick = () => auth('welcome');
+    const pad = window.Keypad($('#lgPad'), { onDone: (p) => {
+      const out = store.login($('#lgPhone').value, p);
+      if (out.user) return enter(out.user);
+      if (out.error === 'wait') return pad.disable(out.seconds);
+      speak(out.hi, null, out.en);
+      pad.error(out.hi + ' · ' + out.en);
     } });
-    void pad;
+    app.querySelectorAll('[data-ph]').forEach((b) => (b.onclick = () => { $('#lgPhone').value = b.dataset.ph; pad.clear(); app.querySelectorAll('[data-ph]').forEach((x) => x.classList.toggle('on', x === b)); }));
+    voiceInto($('#lgPhMic'), $('#lgPhone'), 'digits');
+    $('#lgPinMic').onclick = () => listen((t) => { const d = VX.spokenDigits(t).slice(0, 4); if (d.length < 4) return pad.error('4 अंक बोलिए · say 4 digits'); const out = store.login($('#lgPhone').value, d); if (out.user) return enter(out.user); if (out.error === 'wait') return pad.disable(out.seconds); pad.error(out.hi + ' · ' + out.en); }, (st) => $('#lgPinMic').classList.toggle('on', st === 'on'));
+    $('#lgNew').onclick = () => auth('role');
+    $('#lgForgot').onclick = () => auth('forgot', { phone: $('#lgPhone').value });
   }
   function forgot(ctx) {
-    sheet(`<h2>नया PIN बनाइए</h2><p>खाते का मोबाइल नंबर लिखिए, फिर नया PIN चुनिए।</p><p class="en">Enter the account's mobile number, then a new PIN. (With a real server this step sends an SMS code first.)</p>
-<input class="onb-input" id="fgPhone" inputmode="numeric" maxlength="18" value="${h(ctx.phone || '')}" placeholder="98765 43210">${ctx.err ? `<p class="onb-bad">${h(ctx.err)}</p>` : ''}<div id="fgPad"></div>`,
+    sheet(`<div class="ob-q"><h2>नया PIN बनाइए</h2>${sayBtn('खाते का मोबाइल नंबर बताइए, फिर नया चार अंक का PIN चुनिए।', 'Enter the account mobile number, then a new PIN.')}</div><p class="en">Enter the account's mobile number, then a new PIN. (With a real server this step sends an SMS code first.)</p>
+<div class="lgv"><input class="onb-input" id="fgPhone" inputmode="numeric" maxlength="18" value="${h(ctx.phone || '')}" placeholder="98765 43210">${micBtn('fgMic', 'नंबर बोलें')}</div>${ctx.err ? `<p class="onb-bad">${h(ctx.err)}</p>` : ''}<div id="fgPad"></div>`,
       `<button class="onb-back" id="fgBack">← लॉगिन · Log in</button>`);
     $('#fgBack').onclick = () => auth('login');
+    voiceInto($('#fgMic'), $('#fgPhone'), 'digits');
     window.Keypad($('#fgPad'), { onDone: (p) => { const out = store.resetPin($('#fgPhone').value, p); if (out.user) return enter(out.user); forgot({ phone: $('#fgPhone').value, err: out.hi + ' · ' + out.en }); } });
   }
   function enter(u, isNew) {
@@ -2836,18 +2969,46 @@ ${isW ? `<div class="onb-label">क्या काम करते हैं? �
   }
   function logout() { conv = false; if ('speechSynthesis' in window) speechSynthesis.cancel(); auth('login', { phone: me && me.phone }); }
 
+  // ---------- getting-started checklist, shown until the first agreement, entry and confirmation ----------
+  const startHidden = (id) => { try { return localStorage.getItem('dd-start-' + id) === 'hide'; } catch (e) { return false; } };
+  function startCard(items, id) {
+    const done = items.filter((x) => x.done).length;
+    if (done === items.length || startHidden(id)) return '';
+    return `<div class="ob-start"><div class="row"><b>शुरुआत · Getting started</b><span>${done}/${items.length}</span>${sayBtn(items.filter((x) => !x.done).map((x) => x.hi).join('। ') ? 'अगला कदम: ' + items.find((x) => !x.done).hi : '', 'Next step: ' + (items.find((x) => !x.done) || {}).en)}<button type="button" class="ob-x" data-starthide="${id}" aria-label="छुपाएँ · Hide">✕</button></div>
+<div class="bar"><i style="width:${Math.round((done / items.length) * 100)}%"></i></div>
+<ol>${items.map((x) => `<li class="${x.done ? 'done' : ''}">${x.go && !x.done ? `<button type="button" data-startgo="${x.go}">` : '<span>'}<i>${x.done ? '✓' : ''}</i><span>${h(x.hi)}<small>${h(x.en)}${x.note ? ' · ' + h(x.note) : ''}</small></span>${x.go && !x.done ? '</button>' : '</span>'}</li>`).join('')}</ol></div>`;
+  }
+  function bindStart(root) {
+    root.querySelectorAll('[data-starthide]').forEach((b) => (b.onclick = () => { try { localStorage.setItem('dd-start-' + b.dataset.starthide, 'hide'); } catch (e) { /* blocked */ } root.innerHTML = ''; root.__h = ''; }));
+    root.querySelectorAll('[data-startgo]').forEach((b) => (b.onclick = () => {
+      const g = b.dataset.startgo;
+      if (g === 'contractors' || g === 'hisaab' || g === 'talk') wTab(g);
+      if (g === 'mic') { wTab('talk'); const m = $('#mic'); if (m) m.click(); }
+      if (g === 'code' || g === 'workers' || g === 'inbox') cTab(g);
+    }));
+  }
+
   // ================= WORKER =================
   let chat = null;
+  // example sentences that fit this worker: a new worker first needs a contractor
+  function exChips() {
+    const v = store.workerView(me.id), act = v.links.filter((l) => l.status === 'active');
+    const c = act[0] ? act[0].contractor.name : null;
+    const ex = act.length
+      ? [['आज काम किया 300 मिले', 'आज काम किया, 300 मिले'], [`${c} पे कितना बाकी है`, `${c} पे कितना बाकी?`], ['700 नहीं 650', '700 नहीं 650'], ['लेबर कार्ड के लिए कितने दिन हुए', 'लेबर कार्ड के दिन?'], ['मेरा करार दिखाओ', 'मेरा करार'], ['आज छुट्टी थी', 'आज छुट्टी'], ['पैसे नहीं मिले', 'पैसे नहीं मिले']]
+      : [['नया ठेकेदार जोड़ो', 'ठेकेदार जोड़ो'], ['आज पप्पू के साथ शटरिंग किया 700 तय था 300 मिला', 'पूरा दिन एक बार में'], ['लेबर कार्ड के लिए कितने दिन हुए', 'लेबर कार्ड के दिन?'], ['मदद', 'मदद']];
+    return ex.map(([say, label]) => `<button data-ex="${h(say)}">${h(label)}</button>`).join('');
+  }
   function worker(t, isNew) {
     tab = t;
     app.innerHTML = `${cover(me.name + ' की डायरी', 'मज़दूर · Worker', 'worker', '<button class="chip" id="outBtn">लॉगआउट</button>')}
 <section class="stats"><div class="stat due-stat"><div class="k">आपका बाकी पैसा</div><div class="v" id="wDue">₹0</div></div><div class="stat-side"><div class="stat"><div class="k">काम के दिन, साल भर</div><div class="v" id="wDays">0</div></div><div class="stat"><span id="wSeal" class="sealbadge ok">रिकॉर्ड सुरक्षित ✓</span></div></div></section>
 <nav class="tabs"><button class="tab" data-t="talk">बोलिए</button><button class="tab" data-t="hisaab">हिसाब</button><button class="tab" data-t="contractors">ठेकेदार <span class="badge" id="cBadge" hidden></span></button></nav>
-<main class="panel active" id="wTalk"><div class="msgs" id="msgs" aria-live="polite"></div></main>
+<main class="panel active" id="wTalk"><div id="wStart"></div><div class="msgs" id="msgs" aria-live="polite"></div></main>
 <main class="panel" id="wHisaab"></main>
 <main class="panel" id="wCon"></main>
 <footer class="dock" id="wDock"><div id="interim" class="interim" hidden></div>
-<div class="examples"><span class="exlabel">ऐसे बोलिए:</span><button data-ex="आज शटरिंग किया 300 मिले">आज काम किया, 300 मिले</button><button data-ex="पप्पू पे कितना बाकी है">पप्पू पे कितना बाकी?</button><button data-ex="कल राजू के यहाँ प्लास्टर किया 650 मिले">कल राजू, 650 मिले</button><button data-ex="लेबर कार्ड के लिए कितने दिन हुए">लेबर कार्ड के दिन?</button><button data-ex="मेरा करार दिखाओ">मेरा करार</button><button data-ex="नया ठेकेदार जोड़ो">ठेकेदार जोड़ो</button><button data-ex="आज छुट्टी थी">आज छुट्टी</button></div>
+<div class="examples"><span class="exlabel">ऐसे बोलिए:</span>${exChips()}</div>
 <div class="dock-row"><form class="typeform" id="tf"><input id="ti" autocomplete="off" placeholder="या यहाँ लिखें… / or type here" aria-label="Type"><button class="send">भेजें</button></form>
 <button id="mic" class="mic" aria-label="बोलने के लिए दबाएँ">${MIC}<span class="rings"></span></button><div class="mic-caption" id="micCap">दबाकर बोलिए · बाकी मैं पूछ लूँगा</div></div></footer>`;
     $('#outBtn').onclick = logout;
@@ -2935,6 +3096,14 @@ ${isW ? `<div class="onb-label">क्या काम करते हैं? �
     $('#cBadge').hidden = !pend; $('#cBadge').textContent = pend;
     // ledger, one account per contractor
     const c90 = store.workCertificate(me.id);
+    const actL = v.links.filter((l) => l.status === 'active'), pendL = v.links.filter((l) => l.status === 'pending');
+    const allE = v.accounts.flatMap((a) => a.entries);
+    if (setH($('#wStart'), startCard([
+      { hi: 'खाता बना', en: 'Account created', done: true },
+      { hi: 'ठेकेदार जोड़ें और करार करें', en: 'Add your contractor, agree the rate', done: actL.length > 0, note: pendL.length ? 'जवाब का इंतज़ार · waiting' : '', go: 'contractors' },
+      { hi: 'आज का काम बोलें', en: "Speak today's work", done: allE.length > 0, go: 'mic' },
+      { hi: 'ठेकेदार की हरी मुहर', en: 'Contractor confirms (green stamp)', done: allE.some((e) => e.status === 'verified'), go: 'hisaab' },
+    ], me.id))) bindStart($('#wStart'));
     setH($('#wHisaab'), card90(c90) + (v.accounts.length ? v.accounts.map((a) => `<div class="lcard"><h3><span>${h(a.name)} ठेकेदार</span><span class="amt ${a.owed ? '' : 'zero'}">${a.owed ? rs(a.owed) + ' बाकी' : 'हिसाब साफ़'}</span></h3>
 <div class="days"><b>${a.days}</b> दिन काम${a.confirmedDays ? `, <b>${a.confirmedDays}</b> की पुष्टि` : ''}${a.firstDay ? ` · ${h(D.dateHi(a.firstDay))} से` : ''}</div>
 <div class="small">${a.link ? `रेट ${rs(a.link.rate)} रोज़ · भुगतान ${CYC[a.cycle]} · करार ✓` : 'कोड से नहीं जुड़े: "ठेकेदार" में उनका कोड जोड़िए'}${a.sinceHi && a.owed ? ` · ${h(a.sinceHi)} से बाकी` : ''}</div>
@@ -3192,7 +3361,7 @@ ${letter}
     tab = t;
     app.innerHTML = `${cover(me.name + ' ठेकेदार', (me.firm ? me.firm + ' · ' : '') + 'कोड ' + me.code, 'contractor', '<button class="chip" id="outBtn">लॉगआउट</button>')}
 <section class="stats"><div class="stat due-stat"><div class="k">मज़दूरों का बाकी (आपने माना)</div><div class="v" id="cOwed">₹0</div></div><div class="stat-side"><div class="stat"><div class="k">मज़दूर</div><div class="v" id="cW">0</div></div><div class="stat"><div class="k">पुष्टि बाकी</div><div class="v" id="cP">0</div></div></div></section>
-<div class="scorebar" id="cScore"></div>
+<div class="scorebar" id="cScore"></div><div id="cStart" style="padding:10px 14px 0"></div>
 <nav class="tabs"><button class="tab" data-t="inbox">इनबॉक्स <span class="badge" id="iBadge" hidden></span></button><button class="tab" data-t="workers">मज़दूर</button><button class="tab" data-t="code">मेरा कोड</button></nav>
 <main class="panel active" id="cInbox"></main><main class="panel" id="cWorkers"></main><main class="panel" id="cCode"></main>`;
     $('#outBtn').onclick = logout;
@@ -3209,6 +3378,13 @@ ${letter}
     if (!me || me.role !== 'contractor' || !$('#cOwed')) return;
     const v = store.contractorView(me.id);
     $('#cOwed').textContent = rs(v.totalOwed); $('#cW').textContent = v.workers.length; $('#cP').textContent = v.inbox.length;
+    let shared = false; try { shared = localStorage.getItem('dd-shared-' + me.id) === '1'; } catch (e) { /* blocked */ }
+    if (setH($('#cStart'), startCard([
+      { hi: 'खाता बना', en: 'Account created', done: true },
+      { hi: 'अपना कोड मज़दूरों को दें', en: 'Share your code with workers', done: shared || v.workers.length > 0, go: 'code' },
+      { hi: 'पहला करार मंज़ूर करें', en: 'Accept your first agreement', done: v.workers.length > 0, note: v.requests.length ? `${v.requests.length} करार इंतज़ार में` : '', go: 'inbox' },
+      { hi: 'पहली एंट्री की पुष्टि करें', en: 'Confirm a first entry', done: v.workers.some((w) => w.confirmedDays > 0), go: 'inbox' },
+    ], me.id))) bindStart($('#cStart'));
     const sc = store.contractorScore(me.id), sb = $('#cScore');
     sb.className = 'scorebar ' + scoreCls(sc);
     sb.innerHTML = sc.score == null ? `<span>${h(sc.hi)}</span>` : `<span>निष्पक्षता स्कोर</span><b>${sc.score}/100</b><span>${h(sc.label.hi)}</span><button id="scoreWhy">क्यों? · Why</button>`;
@@ -3268,6 +3444,9 @@ ${w.entries.slice(0, 8).map((e) => `<div class="entry"><span><b>${h(e.dateHi)}</
 <p>मज़दूर ऐप में <b>"ठेकेदार जोड़ें"</b> में यह कोड डालेंगे और रेट लिखेंगे। आपके "हाँ" दबाने पर वो जुड़ जाएँगे।</p><p class="en">Workers enter this code and their rate; they are linked when you accept.</p>
 <a class="onb-next go" href="https://wa.me/?text=${encodeURIComponent(share)}" target="_blank" rel="noopener">व्हाट्सऐप पर कोड भेजें · Share code</a>
 <button class="onb-alt" id="sayCode">कोड बोलकर सुनाएँ · Read it aloud</button></div>`);
+    const markShared = () => { try { localStorage.setItem('dd-shared-' + me.id, '1'); } catch (e) { /* blocked */ } };
+    $('#cCode').querySelectorAll('a.onb-next').forEach((a) => a.addEventListener('click', () => { markShared(); setTimeout(cRefresh, 300); }));
+    $('#sayCode').addEventListener('click', () => { markShared(); setTimeout(cRefresh, 300); });
     $('#sayCode').onclick = () => speak('मेरा कोड है: ' + me.code.split('').join(', '), null, 'My code is: ' + me.code.split('').join(', '));
   }
 
@@ -3336,9 +3515,9 @@ ${w.entries.slice(0, 8).map((e) => `<div class="entry"><span><b>${h(e.dateHi)}</
   const as = params.get('as');
   const demo = as && store.DEMO.find((d) => d.phone === as);
   if (demo) { const out = store.login(demo.phone, demo.pin); if (out.user) enter(out.user); else auth('login'); }
-  else if (as === 'new') auth('role');
+  else if (as === 'new') auth('welcome');
   else if (saved) enter(saved);
-  else auth('login');
+  else auth(seen.get() ? 'login' : 'welcome');
   window.v2 = { store, enter, logout };
 })();
 
