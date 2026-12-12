@@ -19,17 +19,22 @@ Work on a site is agreed by word of mouth. At the end of the week the contractor
 - **Success screen** with the person's code (read aloud on tap) and the next three steps.
 - **Getting-started checklist** inside the app (add contractor and agree the rate, speak today's work, get the first green stamp; for contractors: share code, accept first agreement, confirm first entry), until each is done.
 - Example sentences adapt to the person: a new worker sees "add a contractor" first.
+- **Home screens** carry an illustrated construction-site banner (worker in a hard hat, contractor with a clipboard look), the amount owed in large type with a button to hear it, and tabs with icons. The mic shows a live waveform while it listens.
+- **Work categories:** construction first (shuttering, masonry, plaster, rebar, carpentry, tiles, painting, electrical and plumbing, welding, helper, loading, digging), then other daily-wage work (housework, driving, farm, factory).
 
 ## What it does
 
 **For the worker**
 - **Voice-signed agreement.** The rate, work, site, hours, pay cycle (daily or weekly) and start date are read out in Hindi. The worker signs by saying "हाँ, मैं सहमत हूँ". The contractor accepts by voice or tap. Both spoken signatures are kept on a printable appointment-letter page with a seal code.
 - **Speak the day.** "आज पप्पू के साथ शटरिंग किया, 700 तय था, 300 मिला". The app pulls out the contractor, work, agreed and paid amounts, reads them back, takes corrections by voice ("700 नहीं 650") and saves on "हाँ". If something is missing it asks, then listens again on its own.
+- **Check in by voice.** On reaching the site the worker taps or says "काम शुरू"; in the evening "काम ख़त्म". With two contractors the app asks which one, or takes the name from the sentence. Check-ins never add wages: pay comes only from the evening entry and the contractor's confirmation.
+- **Optional ID photo.** A face photo, shrunk to 160 px on the phone, so the contractor knows the record is really this worker. Shown only to people he has an agreement with, and on the appointment letter. No Aadhaar or bank photos.
 - **Ledger per contractor.** What is owed, days worked, which days the contractor confirmed, and what is overdue under the agreed pay cycle.
 - **Labour card.** Days worked in the last 12 months toward the 90 needed to register with the construction workers' welfare board (BOCW Act, section 12), and a work certificate PDF with each contractor's days and their in-app certification.
 - **When wages are not paid.** A reminder to the contractor first. Then a complaint letter addressed to the place the worker picks (India Labourline, a labour department claim under section 45 of the Code on Wages, free legal aid through DLSA, or the SAMADHAN portal), with steps for how to submit there. The letter is a real A4 PDF that can be shared on WhatsApp.
 
 **For the contractor**
+- **Today's crew.** A roll-call of every worker under agreement: on site (with check-in time), done, or no news, filtered by trade (masonry, shuttering, electrical...). Tap **सुनें** to hear it, or ask "आज कौन काम पर है?" or a worker's name.
 - Confirms each day by voice or tap. Confirmed days get a green "पक्की" stamp; a disagreement gets a red "विवाद" stamp with his words kept beside it.
 - Records payments, which the worker confirms; a confirmed payment clears the oldest unpaid days first.
 - Sees overdue wages before the worker has to complain.
@@ -61,8 +66,8 @@ When the contractor says "नहीं, 500 दिए थे", the app reads his
 
 ## System check
 
-Tap **System check** on the login screen or the two-phone screen. It runs 79 tests on the real code, on a scratch copy of the data:
-off-script Hindi and English sentences, contractor replies, spoken codes and numbers, end-to-end flows (agreement, entry, confirmation, dispute settlement, payments, fairness score, work certificate, complaint letter), two-phone sync and merge, and tamper detection. It also checks the device: speech recognition, a Hindi voice, storage and network.
+Tap **System check** on the login screen or the two-phone screen. It runs 89 tests on the real code, on a scratch copy of the data:
+off-script Hindi and English sentences, contractor replies, spoken codes and numbers, end-to-end flows (agreement, entry, confirmation, dispute settlement, payments, fairness score, work certificate, complaint letter, check-in and check-out, ID photo), two-phone sync and merge, and tamper detection. It also checks the device: speech recognition, a Hindi voice, storage and network.
 
 ## Try it
 
@@ -74,6 +79,8 @@ Open the live link. On a wide screen you get two phones side by side (worker and
 | मोहन | worker | 9123456780 | 1234 | MHN38K |
 | पप्पू | contractor | 9811122233 | 1111 | PAPU42 |
 | राजू | contractor | 9822233344 | 2222 | RAJU17 |
+| आशा | worker | 9134567890 | 1234 | ASHA52 |
+| सलीम | worker | 9145678901 | 1234 | SALM86 |
 
 All names and data are made up.
 
@@ -118,4 +125,5 @@ These policies are open and meant for demo data only. Real workers' data needs p
 - The voice flow has been tested by the team and with automated checks, not yet with workers on a real site.
 - Speech recognition uses Chrome's Web Speech API, which needs an internet connection; everything else works offline.
 - Minimum-wage rates are Delhi's only.
+- A check-in is the worker's own report; it is not GPS-verified.
 - The records are confirmed by both sides and tamper-evident, but they are not a legal certificate; the letter says so.

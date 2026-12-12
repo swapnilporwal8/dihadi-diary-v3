@@ -433,6 +433,35 @@ body.shell { overflow: auto; }
 .gd-tab td, .gd-tab th { border: 1px solid var(--line); padding: 5px 7px; text-align: left; }
 .lgv { display: flex; gap: 8px; }
 .instbtn { display: none !important; }
+/* ---------- home banner (illustrated construction site), tabs with icons, waveform mic ---------- */
+.hero { position: relative; overflow: hidden; isolation: isolate; color: #fff; min-height: 148px; padding: 14px 16px 14px; border-bottom: 1px solid var(--line); }
+.hero.w { background: linear-gradient(135deg, #8f1d1d 0%, #a8322a 55%, #c2502f 100%); }
+.hero.c { background: linear-gradient(135deg, #12393b 0%, #1d5153 60%, #2c6a66 100%); }
+.hero .art { position: absolute; bottom: -1px; right: -18px; width: min(62%, 290px); height: auto; z-index: -1; pointer-events: none; mask-image: linear-gradient(90deg, transparent 0%, #0003 22%, #000 48%); -webkit-mask-image: linear-gradient(90deg, transparent 0%, #0003 22%, #000 48%); }
+.hero-in { position: relative; max-width: 64%; display: grid; gap: 4px; }
+.hero-k { font-size: 13px; opacity: .9; }
+.hero-v { display: flex; align-items: center; gap: 10px; font-family: var(--serif); font-weight: 800; font-size: 38px; line-height: 1.15; padding-top: 6px; letter-spacing: -.5px; text-shadow: 0 2px 10px rgba(0,0,0,.18); }
+.hero-say { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.55); background: rgba(255,255,255,.12); color: #fff; display: grid; place-items: center; flex: none; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 13.5px; margin-top: 2px; }
+.hero-meta b { font-family: var(--serif); font-size: 16px; }
+.hero-code { font-weight: 600; letter-spacing: 1px; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.16); }
+.hero .sealbadge.ok { background: rgba(255,255,255,.92); color: var(--stamp-g); border-color: transparent; }
+.hero .sealbadge.bad { background: #fff; }
+.tab { display: inline-flex; align-items: center; gap: 6px; }
+.tab svg { opacity: .8; } .tab.active svg { opacity: 1; color: var(--cover); }
+.top.ink + .hero + .scorebar, .top.ink ~ nav .tab.active svg { color: var(--ink); }
+.micwrap { order: 1; display: flex; align-items: center; justify-content: center; gap: 12px; }
+.micwrap > .mic { order: 0; flex: none; }
+.wave { display: flex; gap: 2px; align-items: center; color: #e9a53d; opacity: .45; -webkit-mask-image: linear-gradient(90deg, #0004, #000); mask-image: linear-gradient(90deg, #0004, #000); }
+.wave:last-child { transform: scaleX(-1); }
+.wave i { display: block; width: 2.5px; max-height: 38px; background: currentColor; border-radius: 4px; transform-origin: center; transform: scaleY(.35); transition: transform .2s; }
+.micwrap.on .wave { opacity: 1; color: var(--stamp-r); }
+.micwrap.on .wave i { animation: sound .65s infinite alternate; }
+@keyframes sound { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .micwrap.on .wave i { animation: none; transform: scaleY(.8); } }
+@media (max-width: 380px) { .wave i:nth-child(-n+6) { display: none; } .hero-v { font-size: 32px; } }
+.wgroup { display: grid; gap: 6px; margin-top: 6px; }
+.wgroup > span { font-size: 13px; font-weight: 600; color: var(--muted); }
 /* ---------- onboarding ---------- */
 .ob-hero { display: grid; place-items: center; margin: -6px 0 -4px; }
 .ob-art { width: min(100%, 300px); height: auto; filter: drop-shadow(0 8px 14px rgba(90,18,18,.18)); }
@@ -524,6 +553,57 @@ html.can-install .instbtn { display: inline-flex !important; }
 .lgv .onb-input { flex: 1; }
 
 
+/* attendance, roll-call, photos (v3.7) */
+.ava { flex: none; width: var(--av, 44px); height: var(--av, 44px); border-radius: 50%; overflow: hidden; display: inline-grid; place-items: center; background: #fdf3e2; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(27,36,51,.18); }
+.ava img, .ava svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hero-ava { position: absolute; top: 12px; right: 14px; z-index: 2; background: none; border: 0; padding: 0; display: grid; justify-items: center; gap: 2px; color: #fff; font: inherit; font-size: 11px; cursor: pointer; }
+.hero-ava .ava { --av: 46px; border-color: rgba(255,255,255,.85); }
+.hero-ava span:last-child { background: rgba(20,10,10,.55); border-radius: 999px; padding: 1px 7px; line-height: 1.5; }
+.shiftcard { margin: 10px 14px 0; border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 10px 12px; display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; }
+.shiftcard.on { background: var(--wash-g); border-color: #b9dcc5; }
+.shiftcard .dot { width: 12px; height: 12px; border-radius: 50%; background: #c3cad6; }
+.shiftcard.on .dot { background: var(--stamp-g); box-shadow: 0 0 0 0 rgba(31,122,69,.5); animation: ddpulse 1.8s infinite; }
+.shiftcard.done .dot { background: var(--marigold); }
+@keyframes ddpulse { 70% { box-shadow: 0 0 0 9px rgba(31,122,69,0); } 100% { box-shadow: 0 0 0 0 rgba(31,122,69,0); } }
+.shiftcard b { display: block; font-size: 15.5px; }
+.shiftcard small { color: var(--muted); font-size: 12.5px; }
+.shiftbtn { border: 0; border-radius: 999px; padding: 10px 14px; font: inherit; font-weight: 700; background: var(--cover); color: #fff; min-height: 44px; cursor: pointer; white-space: nowrap; }
+.shiftcard.on .shiftbtn { background: var(--stamp-g); }
+.shiftcard.done .shiftbtn { background: #fff; color: var(--cover); border: 1px solid var(--line); }
+.shiftpick { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.shiftpick button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 12px; font: inherit; min-height: 42px; cursor: pointer; }
+.teamhead { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; margin: 2px 0 10px; }
+.teamhead h3 { margin: 0; font-family: var(--serif); font-size: 19px; }
+.teamhead small { color: var(--muted); display: block; font-size: 12.5px; }
+.teamtools { display: flex; gap: 8px; }
+.teamtools button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 7px 11px; font: inherit; font-size: 13.5px; display: inline-flex; gap: 6px; align-items: center; min-height: 40px; cursor: pointer; color: var(--ink); }
+.teamtools button svg { width: 16px; height: 16px; }
+.teamtools button.listening { background: var(--marigold); border-color: var(--marigold); }
+.tstats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+.tstats button { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 8px 4px; font: inherit; display: grid; gap: 1px; cursor: pointer; color: var(--ink); }
+.tstats button b { font-size: 22px; line-height: 1.1; }
+.tstats button span { font-size: 12px; color: var(--muted); }
+.tstats button.on { background: #12393b; border-color: #12393b; color: #fff; }
+.tstats button.on span { color: #d9ecea; }
+.tstats button.g b { color: var(--stamp-g); }
+.tstats button.on.g b { color: #9be0b6; }
+.tchips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.tchips button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 10px; font: inherit; font-size: 13px; cursor: pointer; color: var(--ink); }
+.tchips button.on { background: #fdf3e2; border-color: var(--marigold); }
+.trow { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 10px 2px; border-bottom: 1px solid #eef1f5; }
+.trow b { font-size: 16px; }
+.trow .sub2 { display: block; color: var(--muted); font-size: 12.5px; }
+.tstate { justify-self: end; text-align: right; font-size: 12px; color: var(--muted); display: grid; gap: 3px; justify-items: end; }
+.tpill { border-radius: 999px; padding: 2px 9px; font-weight: 700; font-size: 12px; white-space: nowrap; }
+.tpill.on { background: var(--wash-g); color: var(--stamp-g); }
+.tpill.done, .tpill.logged { background: #fdf3e2; color: var(--marigold-dk); }
+.tpill.unknown, .tpill.away { background: #eef1f5; color: var(--muted); }
+.tcall { font-size: 12.5px; }
+.tnote { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+.photobox { display: grid; justify-items: center; gap: 10px; text-align: center; }
+.reqhead { display: flex; gap: 10px; align-items: center; }
+.kphoto { float: right; width: 58px; height: 58px; border-radius: 6px; object-fit: cover; margin-left: 6px; border: 1px solid var(--line); }
+.wname { display: inline-flex; gap: 8px; align-items: center; }
 </style>
 </head>
 <body>
@@ -1619,7 +1699,7 @@ window.__dihadi.voice = { spokenCode, spokenDigits, bestGuess };
     const uid = (p) => p + now().toString(36) + Math.floor(rand() * 1e6).toString(36);
 
     let db;
-    const load = () => { try { db = JSON.parse(storage.getItem(KEY)); } catch (e) { db = null; } if (!db || db.v !== 3) { db = seed(); save(); } if (!db.payments) db.payments = []; if (!db.certs) db.certs = []; return db; };
+    const load = () => { try { db = JSON.parse(storage.getItem(KEY)); } catch (e) { db = null; } if (!db || db.v !== 3) { db = seed(); save(); } if (!db.payments) db.payments = []; if (!db.certs) db.certs = []; if (!db.shifts) db.shifts = []; return db; };
     const save = () => { try { storage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* storage full or blocked */ } markDirty(); };
     const fresh = () => load(); // read again: the other phone may have written
 
@@ -1678,7 +1758,7 @@ window.__dihadi.voice = { spokenCode, spokenDigits, bestGuess };
         return { ...r, ...l, state: st, entries: listMerge(b.entries, l.entries, r.entries), notifications: listMerge(b.notifications, l.notifications, r.notifications), links: pick(b.links, l.links, r.links) || r.links, historicDays: pick(b.historicDays, l.historicDays, r.historicDays), log: w.log };
       };
       const diariesMerge = (b = {}, l = {}, r = {}) => { const out = {}; for (const k of new Set([...Object.keys(b), ...Object.keys(l), ...Object.keys(r)])) { const B = b[k], Lx = l[k], R = r[k]; const both = Lx && R && S(Lx) !== S(B) && S(R) !== S(B) && S(Lx) !== S(R); const v = both ? diaryMerge(B, Lx, R) : pick(B, Lx, R); if (v !== undefined) out[k] = v; } return out; };
-      const out = { ...theirs, v: theirs.v || mine.v, users: mapMerge(base.users, mine.users, theirs.users), diaries: diariesMerge(base.diaries, mine.diaries, theirs.diaries), links: listMerge(base.links, mine.links, theirs.links), reminders: listMerge(base.reminders, mine.reminders, theirs.reminders), payments: listMerge(base.payments, mine.payments, theirs.payments), certs: listMerge(base.certs, mine.certs, theirs.certs) };
+      const out = { ...theirs, v: theirs.v || mine.v, users: mapMerge(base.users, mine.users, theirs.users), diaries: diariesMerge(base.diaries, mine.diaries, theirs.diaries), links: listMerge(base.links, mine.links, theirs.links), reminders: listMerge(base.reminders, mine.reminders, theirs.reminders), payments: listMerge(base.payments, mine.payments, theirs.payments), certs: listMerge(base.certs, mine.certs, theirs.certs), shifts: listMerge(base.shifts, mine.shifts, theirs.shifts) };
       return { db: out, conflicts };
     }
     async function pull() {
@@ -1765,7 +1845,7 @@ window.__dihadi.voice = { spokenCode, spokenDigits, bestGuess };
     const CYCLE = { daily: { hi: 'रोज़ शाम, काम खत्म होते ही', en: 'every evening, at the end of the shift' }, weekly: { hi: 'हर हफ़्ते, शनिवार शाम तक', en: 'weekly, by Saturday evening' } };
     // Delhi's notified rates (all-inclusive, per day), in force from 1 April 2025; no newer order as of Dec 2026.
     const MINWAGE = { place: 'दिल्ली', placeEn: 'Delhi', from: '2025-04-01', unskilled: 710, semi: 784, skilled: 862 };
-    const SKILLED = ['masonry', 'plaster', 'tiles', 'electric', 'शटरिंग', 'shuttering'];
+    const SKILLED = ['masonry', 'plaster', 'tiles', 'electric', 'शटरिंग', 'shuttering', 'carpentry', 'rebar', 'welding'];
     function minWageCheck(rate, work) {
       const level = SKILLED.includes(work) ? 'semi' : 'unskilled';
       const floor = MINWAGE[level];
@@ -1778,7 +1858,7 @@ window.__dihadi.voice = { spokenCode, spokenDigits, bestGuess };
       const start = /^\d{4}-\d{2}-\d{2}$/.test(t.start || '') ? t.start : D.todayISO();
       return { rate, site: clean(t.site, 60) || null, work: clean(t.work, 30) || null, cycle: t.cycle === 'weekly' ? 'weekly' : 'daily', hours: Math.min(12, Math.max(4, Math.round(Number(t.hours) || 8))), start };
     }
-    const WORK_HI = { shuttering: 'शटरिंग', masonry: 'चिनाई', plaster: 'प्लास्टर', painting: 'पेंटिंग', loading: 'लोडिंग', tiles: 'टाइल', electric: 'बिजली / प्लंबिंग', house: 'घरेलू काम', driver: 'ड्राइवर', other: 'काम' };
+    const WORK_HI = { shuttering: 'शटरिंग', masonry: 'चिनाई', plaster: 'प्लास्टर', rebar: 'सरिया बंधाई', carpentry: 'बढ़ई का काम', tiles: 'टाइल', painting: 'पेंटिंग', electric: 'बिजली / प्लंबिंग', welding: 'वेल्डिंग', helper: 'हेल्पर', loading: 'लोडिंग', digging: 'खुदाई', house: 'घरेलू काम', driver: 'ड्राइवर', farm: 'खेती', factory: 'फ़ैक्ट्री का काम', other: 'काम' };
     const workHi = (w) => WORK_HI[w] || w || 'काम';
     function agreementText(workerName, contractorName, t) {
       const c = CYCLE[t.cycle] || CYCLE.daily;
@@ -1860,7 +1940,7 @@ window.__dihadi.voice = { spokenCode, spokenDigits, bestGuess };
       return { user: view(u) };
     }
 
-    const view = (u) => u && ({ id: u.id, role: u.role, name: u.name, phone: u.phone, work: u.work, area: u.area, firm: u.firm, code: u.code || null });
+    const view = (u) => u && ({ id: u.id, role: u.role, name: u.name, phone: u.phone, work: u.work, area: u.area, firm: u.firm, code: u.code || null, photo: u.photo || null });
 
     // ---------- linking by code ----------
     function lookupCode(code, role = 'contractor') {
@@ -2191,12 +2271,14 @@ window.__dihadi.voice = { spokenCode, spokenDigits, bestGuess };
 
     // ---------- demo data ----------
     function seed() {
-      const d = { v: 3, users: {}, links: [], diaries: {}, reminders: [], payments: [], certs: [] };
+      const d = { v: 3, users: {}, links: [], diaries: {}, reminders: [], payments: [], certs: [], shifts: [] };
       const mk = (id, role, name, phone, pin, extra) => { const salt = 'demo' + id; d.users[id] = { id, role, name, phone, pin: { salt, hash: hashPin(salt, pin) }, tries: { count: 0, until: 0 }, createdAt: '2026-11-01T09:00:00+05:30', work: null, area: null, firm: null, ...extra }; };
       mk('c1', 'contractor', 'पप्पू', '9811122233', '1111', { code: 'PAPU42', firm: 'पप्पू कंस्ट्रक्शन', area: 'दिल्ली' });
       mk('c2', 'contractor', 'राजू', '9822233344', '2222', { code: 'RAJU17', area: 'दिल्ली' });
       mk('w1', 'worker', 'रमेश', '9876543210', '1234', { code: 'RMSH27', work: 'shuttering', area: 'दिल्ली' });
       mk('w2', 'worker', 'मोहन', '9123456780', '1234', { code: 'MHN38K', work: 'loading', area: 'दिल्ली' });
+      mk('w3', 'worker', 'आशा', '9134567890', '1234', { code: 'ASHA52', work: 'masonry', area: 'दिल्ली' });
+      mk('w4', 'worker', 'सलीम', '9145678901', '1234', { code: 'SALM86', work: 'electric', area: 'दिल्ली' });
       const day = (k) => { let n = 0, off = 0; for (;;) { off--; const iso_ = D.todayISO(off); if (new Date(iso_ + 'T00:00:00Z').getUTCDay() !== 0) { n++; if (n === k) return iso_; } } };
       const ent = (w, c, cid, k, agreed, paid, status, site, work) => ({ id: `${w}-${cid}-${k}`, date: day(k), contractor: c, contractorId: cid, site, work, agreed, paid, advance: null, status,
         ...(status !== 'worker' ? { contractorReply: status === 'verified' ? 'हाँ सही है' : 'नहीं, 500 दिए थे', confirmedAt: day(k) + 'T20:30:00+05:30' } : {}),
@@ -2208,8 +2290,9 @@ window.__dihadi.voice = { spokenCode, spokenDigits, bestGuess };
       const m = { name: 'मोहन', phone: '9123456780', entries: [], historicDays: [], state: { mode: 'idle' }, notifications: [] };
       m.entries.push(ent('w2', 'पप्पू', 'c1', 3, 700, 700, 'verified', 'ओखला फ़ेज़ 2', 'लोडिंग'));
       m.entries.push(ent('w2', 'पप्पू', 'c1', 2, 700, 200, 'disputed', 'ओखला फ़ेज़ 2', 'लोडिंग'));
-      d.diaries.w1 = r; d.diaries.w2 = m;
-      L.ensure(r); L.ensure(m);
+      const blank = (name, phone) => ({ name, phone, entries: [], historicDays: [], state: { mode: 'idle' }, notifications: [] });
+      d.diaries.w1 = r; d.diaries.w2 = m; d.diaries.w3 = blank('आशा', '9134567890'); d.diaries.w4 = blank('सलीम', '9145678901');
+      L.ensure(r); L.ensure(m); L.ensure(d.diaries.w3); L.ensure(d.diaries.w4);
       const lk = (id, workerId, contractorId, by, rate, site, work, cycle, k, wSaid) => {
         const l = { id, workerId, contractorId, by, rate, site, terms: { rate, site, work, cycle, hours: 8, start: day(k) }, status: 'active', createdAt: day(k + 1) + 'T09:00:00+05:30', acceptedAt: day(k + 1) + 'T10:00:00+05:30',
           signs: { worker: { said: wSaid, via: 'voice', at: day(k + 1) + 'T09:02:00+05:30' }, contractor: { said: 'हाँ, मंज़ूर', via: 'voice', at: day(k + 1) + 'T10:00:00+05:30' } } };
@@ -2219,6 +2302,12 @@ window.__dihadi.voice = { spokenCode, spokenDigits, bestGuess };
       lk('l1', 'w1', 'c1', 'worker', 700, 'ओखला फ़ेज़ 2', 'shuttering', 'weekly', 8, 'हाँ, मैं सहमत हूँ');
       lk('l2', 'w1', 'c2', 'worker', 800, 'द्वारका सेक्टर 21', 'plaster', 'daily', 11, 'हाँ जी, सहमत हूँ');
       lk('l3', 'w2', 'c1', 'contractor', 700, 'ओखला फ़ेज़ 2', 'loading', 'daily', 3, 'हाँ ठीक है, मंज़ूर');
+      lk('l4', 'w3', 'c1', 'contractor', 900, 'ओखला फ़ेज़ 2', 'masonry', 'weekly', 1, 'हाँ, मंज़ूर है');
+      lk('l5', 'w4', 'c1', 'contractor', 950, 'कालकाजी', 'electric', 'weekly', 1, 'हाँ जी, सहमत');
+      // today's attendance on Pappu's sites: Asha is on site, Salim has finished, Ramesh and Mohan have not checked in
+      const t0 = D.todayISO();
+      d.shifts.push({ id: 's-demo-1', workerId: 'w3', contractorId: 'c1', linkId: 'l4', day: t0, start: t0 + 'T03:05:00.000Z', end: null, via: 'voice', said: 'काम शुरू' });
+      d.shifts.push({ id: 's-demo-2', workerId: 'w4', contractorId: 'c1', linkId: 'l5', day: t0, start: t0 + 'T02:50:00.000Z', end: t0 + 'T11:35:00.000Z', via: 'tap', said: null });
       return d;
     }
     function reset() { db = seed(); save(); return true; }
@@ -2231,8 +2320,72 @@ window.__dihadi.voice = { spokenCode, spokenDigits, bestGuess };
       { role: 'contractor', name: 'पप्पू', phone: '9811122233', pin: '1111', code: 'PAPU42' },
       { role: 'contractor', name: 'राजू', phone: '9822233344', pin: '2222', code: 'RAJU17' },
     ];
+
+    // ---------- attendance (check-in / check-out) ----------
+    // A worker's own report that he is on site today. It never adds wages: pay comes only from the
+    // evening entry and the signed agreement. It lets the contractor see who is on site.
+    function openShift(workerId, day = D.todayISO()) { return db.shifts.find((x) => x.workerId === workerId && x.day === day && !x.end) || null; }
+    function shiftToday(workerId) {
+      fresh();
+      const day = D.todayISO(), list = db.shifts.filter((x) => x.workerId === workerId && x.day === day).sort((a, b) => (a.start < b.start ? -1 : 1));
+      const links = db.links.filter((l) => l.workerId === workerId && l.status === 'active').map((l) => ({ linkId: l.id, contractorId: l.contractorId, name: (user(l.contractorId) || {}).name, site: l.site || '' }));
+      return { day, open: openShift(workerId, day), list: list.map((x) => ({ ...x, contractor: (user(x.contractorId) || {}).name })), links };
+    }
+    function shiftStart(workerId, linkId, how) {
+      fresh();
+      const day = D.todayISO();
+      const act = db.links.filter((l) => l.workerId === workerId && l.status === 'active' && (!l.terms || !l.terms.start || l.terms.start <= day));
+      if (!act.length) return { error: 'nolink', hi: 'पहले ठेकेदार के साथ करार कीजिए, फिर हाज़िरी लगेगी।', en: 'Agree terms with a contractor first.' };
+      const on = openShift(workerId, day);
+      if (on) return { error: 'already', hi: `आप पहले से काम पर हैं, ${(user(on.contractorId) || {}).name} के साथ।`, en: 'You are already checked in.', shift: on };
+      let l = linkId ? act.find((x) => x.id === linkId) : act.length === 1 ? act[0] : null;
+      if (!l && !linkId) {
+        const prev = db.shifts.filter((x) => x.workerId === workerId).sort((a, b) => (a.start < b.start ? 1 : -1))[0];
+        const said = how && how.said ? String(how.said) : '';
+        l = act.find((x) => said && (user(x.contractorId) || {}).name && said.includes(user(x.contractorId).name)) || null;
+        if (!l) return { ask: 'which', options: act.map((x) => ({ linkId: x.id, name: (user(x.contractorId) || {}).name, site: x.site || '' })), suggest: prev ? prev.linkId : null, hi: 'आज किस ठेकेदार के साथ काम है?', en: 'Which contractor are you working with today?' };
+      }
+      if (!l) return { error: 'link', hi: 'यह करार नहीं मिला।', en: 'Agreement not found.' };
+      if (l.hash !== L.sha256(L.canon({ w: l.workerId, c: l.contractorId, t: l.terms, at: l.createdAt }))) return { error: 'seal', hi: 'करार की मुहर टूटी है, हाज़िरी नहीं लगी।', en: 'Agreement seal broken.' };
+      const s = { id: uid('s'), workerId, contractorId: l.contractorId, linkId: l.id, day, start: iso(), end: null, via: (how && how.via) || 'tap', said: (how && how.said) || null };
+      db.shifts.push(s); save();
+      const c = user(l.contractorId);
+      return { ok: true, shift: s, hi: `हाज़िरी लगी: ${c.name} ठेकेदार${l.site ? ', ' + l.site : ''}। शाम को काम ख़त्म बोलिए।`, en: `Checked in with ${c.name}. Say "work over" in the evening.` };
+    }
+    function shiftEnd(workerId, how) {
+      fresh();
+      const on = openShift(workerId);
+      if (!on) return { error: 'none', hi: 'आज की हाज़िरी अभी लगी नहीं है।', en: 'You have not checked in today.' };
+      on.end = iso(); on.endVia = (how && how.via) || 'tap'; save();
+      const mins = Math.max(0, Math.round((new Date(on.end) - new Date(on.start)) / 60000));
+      return { ok: true, shift: on, minutes: mins, hi: `काम ख़त्म: ${Math.floor(mins / 60)} घंटे ${mins % 60} मिनट। अब आज का पैसा बोलिए, जैसे: 300 मिले।`, en: `Checked out after ${Math.floor(mins / 60)} h ${mins % 60} min. Now say today's pay.` };
+    }
+    // the contractor's roll-call for one day
+    function crew(contractorId, day = D.todayISO()) {
+      fresh();
+      return db.links.filter((l) => l.contractorId === contractorId && l.status === 'active').map((l) => {
+        const u = user(l.workerId), w = db.diaries[l.workerId] || { entries: [] };
+        const sh = db.shifts.filter((x) => x.linkId === l.id && x.day === day).sort((a, b) => (a.start < b.start ? -1 : 1));
+        const last = sh[sh.length - 1] || null, today = w.entries.filter((e) => e.contractorId === contractorId && e.date === day);
+        const elsewhere = !last ? db.shifts.find((x) => x.workerId === l.workerId && x.day === day && x.contractorId !== contractorId) : null;
+        const work = (l.terms && l.terms.work) || (u && u.work) || 'other';
+        return { worker: view(u), linkId: l.id, site: l.site || '', work, shift: last, shifts: sh, today: today.length,
+          state: last ? (last.end ? 'done' : 'on') : today.length ? 'logged' : elsewhere ? 'away' : 'unknown',
+          owed: w.entries.filter((e) => e.contractorId === contractorId && e.status === 'verified').reduce((t, e) => t + due(e), 0) };
+      }).sort((a, b) => ['on', 'done', 'logged', 'away', 'unknown'].indexOf(a.state) - ['on', 'done', 'logged', 'away', 'unknown'].indexOf(b.state));
+    }
+    // optional ID photo: small JPEG data URL only, never a link to elsewhere
+    const validPhoto = (src) => typeof src === 'string' && src.length < 30000 && /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/.test(src);
+    function setPhoto(userId, src) {
+      fresh();
+      const u = user(userId); if (!u) return { ok: false };
+      if (src !== null && !validPhoto(src)) return { ok: false, hi: 'यह फ़ोटो नहीं लग सकी।', en: 'Photo rejected.' };
+      if (src === null) delete u.photo; else u.photo = src;
+      save(); return { ok: true };
+    }
+    const isIdle = (workerId) => { fresh(); const w = db.diaries[workerId]; return !w || !w.state || w.state.mode === 'idle'; };
     function seePayDispute(contractorId, id) { fresh(); const p = db.payments.find((x) => x.id === id && x.contractorId === contractorId); if (p) { p.seenAt = iso(); save(); } return { ok: !!p }; }
-    return { contractorScore, workCertificate, certifyDays, resolveDispute, answerProposal, recordPayment, answerPayment, seePayDispute, syncStatus, setSync, testSync, onSync: (f) => sync.listeners.push(f), syncNow: tick, merge3, agreement, previewAgreement, minWageCheck, payBy, overdueOf, MINWAGE, CYCLE, signup, login, resetPin, lookupCode, requestLink, answerLink, contractorRequest, workerAnswerLink, diary, say, takeNotifications, workerView, contractorView, respond, remind, seeReminder, complaint, reset, cleanPhone, cleanCode, DEMO, KEY };
+    return { user: (id) => { fresh(); return view(user(id)); }, shiftToday, shiftStart, shiftEnd, crew, setPhoto, isIdle, contractorScore, workCertificate, certifyDays, resolveDispute, answerProposal, recordPayment, answerPayment, seePayDispute, syncStatus, setSync, testSync, onSync: (f) => sync.listeners.push(f), syncNow: tick, merge3, agreement, previewAgreement, minWageCheck, payBy, overdueOf, MINWAGE, CYCLE, signup, login, resetPin, lookupCode, requestLink, answerLink, contractorRequest, workerAnswerLink, diary, say, takeNotifications, workerView, contractorView, respond, remind, seeReminder, complaint, reset, cleanPhone, cleanCode, DEMO, KEY };
   }
   return { createStore };
 });
@@ -2502,6 +2655,28 @@ window.dihadiSelfTest = async function (show) {
     const ov = window.DihadiStore.createStore((() => { const m = {}; return { getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = v; } }; })(), { key: 'selftest-ov', sync: false }).workerView('w1').accounts.find((a) => a.name === 'पप्पू').overdue;
     t4('तारीख़ निकलने पर बकाया "देर" में गिना · overdue counted after the pay date', ov.amount > 0 && ov.days > 0, JSON.stringify(ov));
   });
+  // 4b. attendance and ID photo
+  const tA = group('हाज़िरी और पहचान · Attendance and ID photo');
+  tryit(() => {
+    const sa = window.DihadiStore.createStore((() => { const m = {}; return { getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = v; } }; })(), { key: 'selftest-att', sync: false });
+    const cr = sa.crew('c1'), stOf = (list, n) => (list.find((x) => x.worker.name === n) || {}).state;
+    tA('ठेकेदार की आज की टीम: आशा काम पर, सलीम पूरा, रमेश की खबर नहीं · roll-call states from the demo', stOf(cr, 'आशा') === 'on' && stOf(cr, 'सलीम') === 'done' && stOf(cr, 'रमेश') === 'unknown', cr.map((x) => x.worker.name + ':' + x.state).join(' '));
+    const q = sa.shiftStart('w1');
+    tA('दो ठेकेदार हों तो पूछता है "किसके साथ?" · asks which contractor when there are two', q.ask === 'which' && q.options.length === 2, q.hi);
+    const owedBefore = sa.workerView('w1').totalOwed;
+    const s1 = sa.shiftStart('w1', null, { via: 'voice', said: 'आज पप्पू के साथ काम शुरू' });
+    tA('बोलने में ठेकेदार का नाम हो तो सीधी हाज़िरी · contractor named in speech is used', s1.ok && s1.shift.contractorId === 'c1', s1.hi);
+    tA('एक साथ दो हाज़िरी नहीं · no double check-in', sa.shiftStart('w1', 'l2').error === 'already');
+    tA('पप्पू को "काम पर", राजू को "दूसरी साइट" दिखा · each contractor sees the right state', stOf(sa.crew('c1'), 'रमेश') === 'on' && stOf(sa.crew('c2'), 'रमेश') === 'away');
+    const e1 = sa.shiftEnd('w1', { via: 'tap' });
+    tA('काम ख़त्म दर्ज, मज़दूरी नहीं बदली · check-out recorded, wages untouched', e1.ok && !!e1.shift.end && sa.workerView('w1').totalOwed === owedBefore, `${owedBefore} → ${sa.workerView('w1').totalOwed}`);
+    tA('बिना करार के हाज़िरी नहीं · no check-in without an agreement', sa.shiftStart('zz').error === 'nolink');
+    const tinyJpeg = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ==';
+    tA('बाहर की फ़ोटो लिंक नहीं लगती · outside photo links rejected', !sa.setPhoto('w1', 'https://example.invalid/p.jpg').ok && !sa.setPhoto('w1', 'data:image/png;base64,iVBOR').ok);
+    tA('फ़ोटो लगी, ठेकेदार के करार में दिखी, हटाई · photo set, shown on the agreement, removed', sa.setPhoto('w1', tinyJpeg).ok && sa.agreement('l1', 'c1').worker.photo === tinyJpeg && sa.setPhoto('w1', null).ok && !sa.user('w1').photo);
+    const SI = window.__dihadi.shiftIntent;
+    if (SI) tA('"काम शुरू" हाज़िरी है, "काम ख़त्म 300 मिले" मज़दूरी · check-in phrases vs wage sentences', SI('काम शुरू') === 'start' && SI('kaam khatam ho gaya') === 'end' && SI('site pe aa gaya') === 'start' && SI('काम ख़त्म 300 मिले') === null && SI('आज पप्पू के साथ शटरिंग किया 700 तय था 300 मिला') === null);
+  });
   // 5. tamper-evident record
   const t5 = group('रिकॉर्ड से छेड़छाड़ · Tamper evidence (SHA-256 chain)');
   tryit(() => {
@@ -2610,7 +2785,10 @@ if (!window.__SHELL) {
   const rs = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const MIC = '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2z"/></svg>';
-  const WORK = { shuttering: 'शटरिंग', masonry: 'चिनाई / मिस्त्री', plaster: 'प्लास्टर', painting: 'पेंटिंग', loading: 'लोडिंग / बेलदारी', tiles: 'टाइल / फ़र्श', electric: 'बिजली / प्लंबिंग', house: 'घरेलू काम', driver: 'ड्राइवर', other: 'अन्य काम' };
+  const WORK = { shuttering: 'शटरिंग', masonry: 'चिनाई / मिस्त्री', plaster: 'प्लास्टर', rebar: 'सरिया / बार बेंडिंग', carpentry: 'बढ़ई', tiles: 'टाइल / फ़र्श', painting: 'पेंटिंग', electric: 'बिजली / प्लंबिंग', welding: 'वेल्डिंग', helper: 'हेल्पर / बेलदारी', loading: 'लोडिंग', digging: 'खुदाई', house: 'घरेलू काम', driver: 'ड्राइवर', farm: 'खेती', factory: 'फ़ैक्ट्री / गोदाम', other: 'अन्य काम' };
+  // construction comes first: it is who the app is built for; other daily-wage work is kept as a second group
+  const WORK_GROUPS = [['निर्माण · Construction', ['shuttering', 'masonry', 'plaster', 'rebar', 'carpentry', 'tiles', 'painting', 'electric', 'welding', 'helper', 'loading', 'digging']], ['दूसरे काम · Other work', ['house', 'driver', 'farm', 'factory', 'other']]];
+  const workChips = (sel) => WORK_GROUPS.map(([g, ks]) => `<div class="wgroup"><span>${g}</span><div class="chips2">${ks.map((k) => `<button type="button" data-v="${k}" class="${k === sel ? 'on' : ''}">${WORK[k]}</button>`).join('')}</div></div>`).join('');
   const HELPLINES = [
     { name: 'इंडिया लेबरलाइन · India Labourline', tel: '18008339020', show: '1800-833-9020', what: 'मुफ़्त। ठेकेदार से बात करके बकाया दिलवाते हैं। Free; they mediate with the contractor.' },
     { name: 'मुफ़्त कानूनी मदद (NALSA) · Legal aid', tel: '15100', show: '15100', what: 'मुफ़्त वकील और सलाह। Free legal advice and a lawyer if needed.' },
@@ -2682,7 +2860,7 @@ if (!window.__SHELL) {
     app.innerHTML = `${cover('काम का करार', `${a.worker.name} · ${a.contractor.name}`, me.role, '<button class="chip" id="kBack">← वापस</button>')}
 <main class="panel active complaint"><div class="letter" id="letter">
 <h2>काम का करार (नियुक्ति पत्र)</h2><div class="en">Work agreement / appointment letter · करार कोड ${h(a.code)} ${a.intact ? '· शर्तें नहीं बदलीं ✓' : '· चेतावनी: शर्तें बदली गईं'}</div>
-<table><tr><th>मज़दूर · Worker</th><th>ठेकेदार · Contractor</th></tr><tr><td>${h(a.worker.name)}<br>मोबाइल ${h(a.worker.phone)}<br>कोड ${h(a.worker.code)}</td><td>${h(a.contractor.name)}${a.contractor.firm ? '<br>' + h(a.contractor.firm) : ''}<br>मोबाइल ${h(a.contractor.phone)}<br>कोड ${h(a.contractor.code)}</td></tr></table>
+<table><tr><th>मज़दूर · Worker</th><th>ठेकेदार · Contractor</th></tr><tr><td>${a.worker.photo ? `<img class="kphoto" src="${a.worker.photo}" alt="">` : ''}${h(a.worker.name)}<br>मोबाइल ${h(a.worker.phone)}<br>कोड ${h(a.worker.code)}</td><td>${a.contractor.photo ? `<img class="kphoto" src="${a.contractor.photo}" alt="">` : ''}${h(a.contractor.name)}${a.contractor.firm ? '<br>' + h(a.contractor.firm) : ''}<br>मोबाइल ${h(a.contractor.phone)}<br>कोड ${h(a.contractor.code)}</td></tr></table>
 <table><tr><th>काम</th><td>${h(WORK[t.work] || t.work || '-')}</td></tr><tr><th>साइट</th><td>${h(t.site || '-')}</td></tr><tr><th>रोज़ का रेट</th><td><b>${rs(t.rate)}</b>, ${t.hours} घंटे का दिन</td></tr><tr><th>भुगतान</th><td>${h(a.cycle.hi)} · ${h(a.cycle.en)}</td></tr><tr><th>शुरू</th><td>${h(D.dateHi(t.start))}</td></tr></table>
 ${mw(a.minWage)}
 <p class="small">श्रम संहिताएँ 21 नवंबर 2025 से लागू: हर मज़दूर को नियुक्ति पत्र ज़रूरी है। रोज़ के रेट वाले मज़दूर को पाली खत्म होते ही, हफ़्ते के रेट वाले को साप्ताहिक छुट्टी से पहले भुगतान (वेतन संहिता, 2019)। · Labour Codes in force from 21 Nov 2025: appointment letters for all workers; daily-rated wages due at end of shift, weekly-rated before the weekly holiday.</p>
@@ -2698,7 +2876,7 @@ ${mw(a.minWage)}
   // the add-contractor / add-worker form, shared by both sides
   function termsForm(prefix, workDefault) {
     return `<label class="onb-label" for="${prefix}Rate">रोज़ का तय रेट (₹) · Daily rate</label><div class="vrow"><input class="onb-input" id="${prefix}Rate" inputmode="numeric" placeholder="700">${micBtn(prefix + 'RateMic', 'रेट बोलें')}</div><div id="${prefix}Mw"></div>
-<div class="onb-label">काम · Work</div><div class="chips2" id="${prefix}Work">${Object.entries(WORK).map(([k, v]) => `<button type="button" data-v="${k}" class="${k === workDefault ? 'on' : ''}">${v}</button>`).join('')}</div>
+<div class="onb-label">काम · Work</div><div id="${prefix}Work">${workChips(workDefault)}</div>
 <div class="onb-label">भुगतान कब? · When paid</div><div class="chips2" id="${prefix}Cyc"><button type="button" data-v="daily" class="on">रोज़ शाम · Daily</button><button type="button" data-v="weekly">हर हफ़्ते · Weekly</button></div>
 <label class="onb-label" for="${prefix}Site">साइट (चाहें तो) · Site, optional</label><input class="onb-input" id="${prefix}Site" placeholder="जैसे: ओखला फ़ेज़ 2">`;
   }
@@ -2796,6 +2974,53 @@ ${mw(a.minWage)}
     : e.contractorId ? '<span class="pill worker">पुष्टि बाकी</span>' : '<span class="pill worker">जुड़े नहीं</span>');
   function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); }
 
+function heroArt(c){
+  const ink=c?'#112f31':'#521f20',shine=c?'#ffedc9':'#ffe4ae',hat=c?'#fff6d9':'#ffbd35',mid=c?'#5c9890':'#d46a44',shadow=c?'#235556':'#87302b';
+  const contour=(d,fill,sw=2)=>'<path stroke="'+ink+'" stroke-width="'+sw+'" stroke-linejoin="round" fill="'+fill+'" d="'+d+'"/>';
+  let city='', lines='';
+  for(let i=0;i<21;i++){
+    let y=99+(i*31)%48;
+    city+='<path d="M'+(i*15)+' 174V'+y+'h14v80"/>';
+    for(let j=y+5;j<157;j+=7)city+='<path stroke="'+mid+'" stroke-width="2" d="M'+(i*15+2)+' '+j+'h3m2 0h4"/>';
+  }
+  for(let i=0;i<22;i++)lines+='<path stroke="'+ink+'" stroke-width=".8" d="M'+(80+i*5)+' 181l16-34"/>';
+  return '<svg aria-hidden="true" class="art" width="293" height="184" viewBox="0 0 293 184" fill="none">'+
+  '<defs><pattern width="5" height="5" id="dots'+c+'" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="'+ink+'" opacity=".38"/></pattern></defs>'+
+  '<circle cx="183" cy="100" r="75" fill="'+(c?'#edac54':'#f4ac45')+'"/><circle cx="183" cy="100" r="72" stroke="'+shine+'" opacity=".67"/><path d="M88 70h56m-27-2h13m77-18h47m-13-3h-14M88 102h177m-187 5h67m44 24h83" stroke="'+shine+'" opacity=".7"/>'+
+  '<g fill="'+mid+'" opacity=".5">'+city+'</g>'+
+  '<g stroke="'+(c?'#86afa0':'#ffbe77')+'" fill="none" stroke-linejoin="round" opacity=".76"><path d="M53 146V45h7v102M47 45H28v-7h107l-7 7H46M54 38l3-16 4 16m-32 0 28-16 62 16M114 45v28q0 6-4 3M109 79l-9 8m9-8 9 8M38 38v-5h11v5M52 51h13v-6"/>'+
+  Array.from({length:12},(_,i)=>'<path d="M53 '+(51+i*8)+'l7 8M60 '+(51+i*8)+'l-7 8M'+(30+i*8)+' 45l4-7 4 7"/>').join('')+
+  '<path d="M19 175v-57h44v49m-43-32h43m-43-5h43m-43 18h43m-43 4h43m-33 12v-54m17-3v57M83 174V87h44v89m-52-68h56m-56 4h56m-56 18h56m-56 4h56m-33 42V80m11 4v93m-35-23h56m-56 4h56M247 170V93h46m-53 4h53m-53 20h53m-53 4h53m-53 20h53m-35 22V86m20 5v78" stroke-width="2"/></g>'+
+  '<g stroke="'+shine+'" stroke-width="1.6"><path d="M83 19q6-1 9 4 3-5 9-5m-4 9q4-1 7 3 2-4 6-4m145 5q5 0 8 5 3-6 11-6"/></g>'+
+  '<g transform="translate('+(c?'376 3) scale(-1 1)':'-8 3)')+'">'+
+  contour('M172 104l1 26-26 15 52 29 32-46-13-6-10-38Z','#ac5031')+
+  contour('M143 65l6 16-7 14 8 3 1 9 3 1 4 11q5 6 28-2l21-18 9-26-7-28-44 7Z','#ed9959')+
+  '<path fill="'+shine+'" d="M145 70l22 1-7 3-9 5 2 4-7 10 6 2 4-4 4-9 6 9-5 7-5 2 3 6 2 6 10 3-8 4-5-8-5-6-2-10-6-2 6-13Z"/>'+
+  '<path fill="'+ink+'" d="M143 68l39 8 5 17 6-4c4-17 19-9 10 4l-6 4 2 13 15-4 8-23-4-24-54-13zM149 80q5-6 15-2l-2 2zM152 84l8-2-4 4-3-1zM150 99q10-5 17 4l-10-2-6 2zm4 7h10l-8 2zm5 10q9 6 22-4l9-13-2 16-15 8-11 1Z"/>'+
+  '<path stroke="'+ink+'" stroke-width="1.6" d="M195 89q4-10 7-3l-4 5M170 80l10 3M154 93l-4 1"/>'+
+  (c?'<path d="M143 78l22 1-2 9-11 1-4-4m17-5 27 1m-45 0-5 2" stroke="'+ink+'" stroke-width="2.6"/><path d="M156 82l-3 4m8-4-3 4" stroke="#ffd899"/>':'')+
+  contour('M136 62q4-24 23-31 4-7 18-6 38-2 46 42l4 6-8 6-61-8-29-5-3-4Z',hat)+
+  '<path d="M137 62q26-22 50-25l-13-7-17 6-10 10zM147 59l14-1 4-12-7 4z" fill="'+(c?'white':shine)+'"/>'+
+  '<path d="M176 27q24 2 30 37l-13-3-4-16-12-11zm22 5 17 33-7-2zM139 63l80 7 3 5-55-5Z" fill="'+(c?'#aeae95':'#dc7925')+'"/>'+
+  '<path d="M134 62q58-3 89 6M162 31q23-4 29 24m-33-22q18 0 22 20M143 68l70 7m-15-11 2-6 19 3" stroke="'+ink+'" stroke-width="1.6"/>'+
+  contour('M99 184l21-28 49-25 16 15 30-25 34 10 26 53',c?'#c4dbbd':'#f3b15b')+
+  contour('M98 184l19-24 41-23-19 20-14 27m65 0 32-48 29 1 23 47',c?'#346767':'#ad4730')+
+  '<path d="M121 184l17-32 15-8-19 40m65 0 32-48 10 2-27 46" fill="'+hat+'"/>'+
+  '<path d="M99 184l19-25 13-5-21 30m116 0 21-29 4 12-7 17m9-44-20 19 15-8 24 33" fill="'+ink+'"/>'+
+  (c?contour('M166 123l18 22-7 18-17-28zM184 145l35-31 9 15-28 35Z',shine)+'<path stroke="'+ink+'" d="M184 145l-3 39" stroke-width="3"/>':
+  contour('M164 121l21 6 33-13 11 11-35 35-31-16-8 40h-16l15-48Z',shadow)+'<path d="M165 126q17 11 47-4m-48 15 29 14 26-23m-62 12-13 44" stroke="'+shine+'" stroke-width="2"/>')+
+  '<g opacity=".4">'+lines+'</g><path fill="url(#dots'+c+')" d="M180 69h44l-7 48 52 67h-69l-6-36-24-35Z"/></g></svg>';
+}
+  const wave = () => '<span class="wave" aria-hidden="true">' + [4, 8, 14, 9, 17, 26, 12, 22, 38, 18, 29, 15, 8, 21, 34, 19, 8, 13, 7, 4].map((v, i) => '<i style="height:' + v + 'px;animation-delay:-' + (i % 7) * 0.11 + 's"></i>').join('') + '</span>';
+  const TI = {
+    talk: '<path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0M12 17v4"/>',
+    hisaab: '<path d="M5 4h11l3 3v13H5zM9 9h6M9 13h6M9 17h4"/>',
+    people: '<path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 12 0v1M16 3.5a4 4 0 0 1 0 7.5M22 21v-1a6 6 0 0 0-4-5.6"/>',
+    inbox: '<path d="M3 13h5l1.5 3h5l1.5-3h5M5 5h14l2 8v6H3v-6z"/>',
+    code: '<path d="M4 7V5h4M20 7V5h-4M4 17v2h4M20 17v2h-4M8 12h8"/>',
+  };
+  const tIcon = (k) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TI[k]}</svg>`;
+
   // ---------- onboarding: welcome, role, profile by voice, PIN, success; login ----------
   // Every screen can be heard (speaker buttons), every field can be spoken, and a person who
   // cannot read can get through sign-up by listening and tapping the big buttons.
@@ -2874,7 +3099,7 @@ ${total ? `<div class="ob-prog" aria-label="कदम ${step} / ${total}"><span>
 <div class="ob-field"><label class="onb-label" for="pfPhone">मोबाइल नंबर? · Mobile</label>${sayBtn('आपका मोबाइल नंबर क्या है? दस अंक बोलिए।', 'Your mobile number? Say the ten digits.')}</div>
 <div class="vrow"><input class="onb-input" id="pfPhone" inputmode="numeric" maxlength="18" value="${h(f.phone || '')}" placeholder="98765 43210" autocomplete="tel">${micBtn('pfPhoneMic', 'नंबर बोलें')}</div>${e('phone')}
 <div class="heardline"></div>
-${isW ? `<div class="ob-field"><span class="onb-label">क्या काम करते हैं? (चाहें तो) · Work</span>${sayBtn('आप क्या काम करते हैं? नीचे से चुनिए, या छोड़ दीजिए।', 'What work do you do? Pick one, or skip.')}</div><div class="onb-chips" id="pfWork">${Object.entries(WORK).map(([k, v]) => `<button type="button" data-v="${k}" class="${f.work === k ? 'on' : ''}">${v}</button>`).join('')}</div>`
+${isW ? `<div class="ob-field"><span class="onb-label">क्या काम करते हैं? (चाहें तो) · Work</span>${sayBtn('आप क्या काम करते हैं? नीचे से चुनिए, या छोड़ दीजिए।', 'What work do you do? Pick one, or skip.')}</div><div id="pfWork">${workChips(f.work)}</div>`
   : `<label class="onb-label" for="pfFirm">फ़र्म (चाहें तो) · Firm, optional</label><input class="onb-input" id="pfFirm" value="${h(f.firm || '')}" placeholder="जैसे: पप्पू कंस्ट्रक्शन">`}
 <label class="onb-label" for="pfArea">इलाका (चाहें तो) · Area, optional</label><div class="vrow"><input class="onb-input" id="pfArea" value="${h(f.area || '')}" placeholder="जैसे: दिल्ली">${micBtn('pfAreaMic', 'इलाका बोलें')}</div>`,
     `<button class="onb-next go" id="pfNext">आगे बढ़ें · Next</button><button class="onb-back" id="pfBack">← पीछे · Back</button>`, '', 2, 3);
@@ -2971,6 +3196,123 @@ ${isW ? `<div class="ob-field"><span class="onb-label">क्या काम �
 
   // ---------- getting-started checklist, shown until the first agreement, entry and confirmation ----------
   const startHidden = (id) => { try { return localStorage.getItem('dd-start-' + id) === 'hide'; } catch (e) { return false; } };
+  // ---------- faces: an optional ID photo, otherwise a drawn site face ----------
+  function avatar(u, size = 44) {
+    if (!u) return '';
+    if (u.photo && /^data:image\/jpeg;base64,/.test(u.photo)) return `<span class="ava" style="--av:${size}px"><img src="${u.photo}" alt="${h(u.name || '')} की फ़ोटो"></span>`;
+    let n = 0; for (const ch of String(u.name || u.id || '')) n = (n * 31 + ch.codePointAt(0)) >>> 0;
+    const skin = ['#c98b5e', '#b07548', '#d9a074', '#8f5a36'][n % 4], bg = ['#fde7c2', '#f6dcd2', '#dcefe9', '#e7e3f6'][(n >> 2) % 4];
+    const hat = u.role === 'contractor' ? '#ffffff' : ['#f4b400', '#f08a24', '#f4b400'][(n >> 4) % 3];
+    const fem = ['आशा', 'सुनीता', 'गीता', 'रीना', 'सीता', 'कमला', 'लक्ष्मी', 'पूजा', 'राधा', 'मीना'].includes(String(u.name || '').trim());
+    return `<span class="ava" style="--av:${size}px" aria-hidden="true"><svg viewBox="0 0 48 48"><rect width="48" height="48" fill="${bg}"/><path d="M8 48c2-9 8-13 16-13s14 4 16 13z" fill="${u.role === 'contractor' ? '#2c6a66' : '#8f1d1d'}"/>${fem ? '<path d="M13 26c0 9 3 14 11 14s11-5 11-14z" fill="#2b1b14"/>' : ''}<circle cx="24" cy="25" r="10" fill="${skin}"/><circle cx="20.5" cy="25" r="1.3" fill="#2b1b14"/><circle cx="27.5" cy="25" r="1.3" fill="#2b1b14"/><path d="M20.5 29.5q3.5 2.6 7 0" stroke="#2b1b14" stroke-width="1.4" fill="none" stroke-linecap="round"/>${!fem && n % 3 === 0 ? '<path d="M20 31.6q4-1.6 8 0" stroke="#2b1b14" stroke-width="1.6" fill="none"/>' : ''}<path d="M12.5 22a11.5 11.5 0 0 1 23 0z" fill="${hat}" stroke="#00000022"/><rect x="10.5" y="21" width="27" height="3" rx="1.5" fill="${hat}" stroke="#00000022"/><rect x="22.6" y="11" width="2.8" height="10" rx="1.2" fill="#00000018"/></svg></span>`;
+  }
+  // shrink a phone photo to a 160 px square JPEG (about 10-20 KB) before it is stored or synced
+  function shrinkPhoto(file) {
+    return new Promise((res, rej) => {
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => {
+        const S_ = 160, c = document.createElement('canvas'); c.width = S_; c.height = S_;
+        const k = Math.min(img.width, img.height), x = (img.width - k) / 2, y = (img.height - k) / 2;
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, S_, S_); g.drawImage(img, x, y, k, k, 0, 0, S_, S_);
+        URL.revokeObjectURL(url);
+        let q = 0.82, out = c.toDataURL('image/jpeg', q);
+        while (out.length > 28000 && q > 0.3) { q -= 0.12; out = c.toDataURL('image/jpeg', q); }
+        if (out.startsWith('data:image/jpeg')) res(out); else rej(new Error('jpeg'));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('image')); };
+      img.src = url;
+    });
+  }
+  function photoSheet(after) {
+    const ov = document.createElement('div'); ov.className = 'sheetx';
+    const draw = () => {
+      const u = store.user(me.id) || me;
+      ov.innerHTML = `<div class="sheetx-card" role="dialog" aria-modal="true"><h2>पहचान की फ़ोटो · ID photo</h2>
+<div class="photobox">${avatar(u, 120)}<p class="small" style="margin:0">${me.role === 'worker' ? 'ठेकेदार और मुंशी आपकी फ़ोटो देखकर पहचानेंगे कि हाज़िरी और हिसाब आपका ही है।' : 'मज़दूर आपकी फ़ोटो देखकर पहचानेंगे कि करार सही ठेकेदार से हो रहा है।'}<br><span class="en">Only people you have an agreement with see it. Optional.</span></p></div>
+<label class="onb-next go" style="cursor:pointer;display:flex;align-items:center;justify-content:center">फ़ोटो खींचें · Take photo<input type="file" accept="image/*" capture="user" id="phIn" hidden></label>
+<label class="onb-alt" style="cursor:pointer;display:flex;align-items:center;justify-content:center">गैलरी से चुनें · From gallery<input type="file" accept="image/*" id="phIn2" hidden></label>
+${u.photo ? '<button class="onb-alt" id="phDel">फ़ोटो हटाएँ · Remove</button>' : ''}
+<p class="tnote">सिर्फ़ चेहरे की फ़ोटो। आधार, बैंक या किसी कागज़ की फ़ोटो न लगाएँ। फ़ोटो 160 पिक्सेल की छोटी करके रखी जाती है। · Face only. Never a photo of Aadhaar or bank papers.</p>
+<button class="onb-alt" id="phClose">बंद करें · Close</button></div>`;
+      const take = async (inp) => { const f = inp.files && inp.files[0]; if (!f) return; try { const src = await shrinkPhoto(f); const r = store.setPhoto(me.id, src); toast(r.ok ? 'फ़ोटो लग गई ✓' : (r.hi || 'फ़ोटो नहीं लगी')); if (r.ok) speak('फ़ोटो लग गई।', null, 'Photo saved.'); draw(); if (after) after(); } catch (e) { toast('यह फ़ोटो नहीं खुली · Could not read that photo'); } };
+      ov.querySelector('#phIn').onchange = (e) => take(e.target); ov.querySelector('#phIn2').onchange = (e) => take(e.target);
+      const del = ov.querySelector('#phDel'); if (del) del.onclick = () => { store.setPhoto(me.id, null); toast('फ़ोटो हटा दी'); draw(); if (after) after(); };
+      ov.querySelector('#phClose').onclick = () => ov.remove();
+    };
+    draw(); ov.onclick = (e) => { if (e.target === ov) ov.remove(); };
+    document.body.appendChild(ov);
+  }
+  const heroAva = () => `<button type="button" class="hero-ava" id="heroAva" aria-label="पहचान की फ़ोटो · ID photo">${avatar(store.user(me.id) || me, 46)}<span>${(store.user(me.id) || {}).photo ? 'फ़ोटो' : 'फ़ोटो लगाएँ'}</span></button>`;
+  const clock = (isoS) => { try { return new Date(isoS).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }); } catch (e) { return ''; } };
+  const hm = (a, b) => { const m = Math.max(0, Math.round((new Date(b || Date.now()) - new Date(a)) / 60000)); return `${Math.floor(m / 60)} घं ${m % 60} मि`; };
+  // worker: today's check-in card on the talk screen
+  let shiftPicking = false;
+  const pickRow = (t) => `<div class="shiftpick"><span class="small" style="width:100%">आज किसके साथ? · With whom today?</span>${t.links.map((l) => `<button data-shiftlink="${l.linkId}">${h(l.name)}${l.site ? ' · ' + h(l.site) : ''}</button>`).join('')}</div>`;
+  function shiftCard() {
+    const t = store.shiftToday(me.id);
+    if (!t.links.length) return '';
+    if (t.open) return `<div class="shiftcard on" id="shiftCard"><i class="dot"></i><div><b>काम पर · ${h(t.open.contractor || '')}</b><small>${clock(t.open.start)} से · On site since ${clock(t.open.start)}</small></div><button class="shiftbtn" data-shift="end">काम ख़त्म करें</button></div>`;
+    const last = t.list[t.list.length - 1];
+    if (last) return `<div class="shiftcard done" id="shiftCard"><i class="dot"></i><div><b>आज का काम पूरा · ${h(last.contractor || '')}</b><small>${clock(last.start)} से ${clock(last.end)} (${hm(last.start, last.end)}) · पैसा बोलकर दर्ज करें</small></div><button class="shiftbtn" data-shift="start">फिर शुरू</button>${shiftPicking ? pickRow(t) : ''}</div>`;
+    return `<div class="shiftcard" id="shiftCard"><i class="dot"></i><div><b>आज की हाज़िरी</b><small>${h(D.dateHi(t.day))} · साइट पर पहुँचकर दबाएँ या बोलें "काम शुरू"</small></div><button class="shiftbtn" data-shift="start">काम शुरू करें</button>${shiftPicking ? pickRow(t) : ''}</div>`;
+  }
+  function doShift(op, linkId, said, via) {
+    const r = op === 'end' ? store.shiftEnd(me.id, { via }) : store.shiftStart(me.id, linkId, { via, said });
+    if (r.ask === 'which') { shiftPicking = true; wRefresh(); const say_ = `${r.hi} ${r.options.map((o) => o.name).join(' या ')}?`; if (via === 'voice' && chat) bot({ hi: say_, en: r.en }); speak(say_, null, r.en); return r; }
+    shiftPicking = false;
+    if (via === 'voice' && chat) bot({ hi: r.hi, en: r.en }); else toast(r.hi);
+    speak(r.hi, null, r.en); wRefresh(); return r;
+  }
+  function bindShift(root) {
+    root.querySelectorAll('[data-shift]').forEach((b) => (b.onclick = () => doShift(b.dataset.shift, null, null, 'tap')));
+    root.querySelectorAll('[data-shiftlink]').forEach((b) => (b.onclick = () => doShift('start', b.dataset.shiftlink, null, 'tap')));
+  }
+  // "kaam shuru" / "kaam khatam" with no money in the sentence is a check-in, not a wage entry
+  function shiftIntent(text) {
+    const t = String(text).toLowerCase();
+    let p = {}; try { p = window.__dihadi.parser.parseWork(text) || {}; } catch (e) { p = {}; }
+    if (p.agreed != null || p.paid != null || p.advance != null || /\d/.test(t)) return null;
+    if (/(काम|kaam|kam)\s*(शुरू|शुरु|चालू|shuru|suru|chalu|start)|पहुँच\s*गय|पहुंच\s*गय|pahu?nch\s*gay|(साइट|site)\s*(पे|पर|pe|par)\s*(आ|aa|a)\s*(गय|gay)|हाज़िरी\s*लगा|हाजिरी\s*लगा|ha[zj]iri\s*laga|check\s*in|start(ed)?\s*work|reached\s*(the\s*)?site/i.test(t)) return 'start';
+    if (/(काम|kaam|kam)\s*(ख़त्म|खत्म|ख़तम|खतम|पूरा|बंद|khatam|khatm|khtm|pura|poora|band|over|done)|check\s*out|work\s*(is\s*)?(over|done|finished)|finished\s*work|ghar\s*ja\s*raha|घर\s*जा\s*रहा/i.test(t)) return 'end';
+    return null;
+  }
+  window.__dihadi.shiftIntent = shiftIntent;
+  // contractor: today's roll-call
+  const crewF = { st: 'all', work: null };
+  const ST = { on: ['काम पर', 'On site'], done: ['काम पूरा', 'Done'], logged: ['काम दर्ज', 'Logged'], away: ['दूसरी साइट', 'Elsewhere'], unknown: ['खबर नहीं', 'No news'] };
+  const grp = (s_) => (s_ === 'on' ? 'on' : s_ === 'done' || s_ === 'logged' ? 'done' : 'none');
+  function crewSpeech(list) {
+    const by = (g) => list.filter((x) => grp(x.state) === g).map((x) => x.worker.name);
+    const on = by('on'), dn = by('done'), no = by('none');
+    const hi = `आज ${list.length} मज़दूरों में से ${on.length} काम पर हैं${on.length ? ': ' + on.join(', ') : ''}। ${dn.length} का काम पूरा${dn.length ? ': ' + dn.join(', ') : ''}। ${no.length} की खबर नहीं${no.length ? ': ' + no.join(', ') : ''}।`;
+    const en = `Today ${on.length} of ${list.length} on site, ${dn.length} done, ${no.length} not checked in.`;
+    return { hi, en };
+  }
+  function teamPanel() {
+    const all = store.crew(me.id), cnt = (g) => all.filter((x) => grp(x.state) === g).length;
+    if (!all.length) return `<div class="empty"><b>अभी कोई मज़दूर नहीं जुड़ा।</b><br>मज़दूर जुड़ेंगे तो यहाँ रोज़ की हाज़िरी दिखेगी। · Today's roll-call appears here once workers join.</div>`;
+    const works = [...new Set(all.map((x) => x.work))];
+    const list = all.filter((x) => (crewF.st === 'all' || grp(x.state) === crewF.st) && (!crewF.work || x.work === crewF.work));
+    return `<div class="lcard"><div class="teamhead"><div><h3>आज की टीम</h3><small>${h(D.dateHi(D.todayISO()))} · Today's crew</small></div><div class="teamtools"><button data-crewsay="1">${ICON.spk}सुनें</button><button data-crewask="1" aria-label="पूछें: आज कौन काम पर है?">${MIC}पूछें</button></div></div>
+<div class="tstats">${[['all', all.length, 'सभी'], ['on', cnt('on'), 'काम पर'], ['done', cnt('done'), 'काम पूरा'], ['none', cnt('none'), 'खबर नहीं']].map(([k, n, l]) => `<button data-crewst="${k}" class="${crewF.st === k ? 'on' : ''} ${k === 'on' ? 'g' : ''}"><b>${n}</b><span>${l}</span></button>`).join('')}</div>
+${works.length > 1 ? `<div class="tchips">${works.map((k) => `<button data-crewwork="${k}" class="${crewF.work === k ? 'on' : ''}">${h(WORK[k] || k)} · ${all.filter((x) => x.work === k).length}</button>`).join('')}</div>` : ''}
+${list.map((x) => `<div class="trow">${avatar(x.worker, 46)}<div><b>${h(x.worker.name)}</b><span class="sub2">${h(WORK[x.work] || x.work)}${x.site ? ' · ' + h(x.site) : ''} · ${h(x.worker.code || '')}</span></div>
+<div class="tstate"><span class="tpill ${x.state}">${ST[x.state][0]}</span><span>${x.state === 'on' ? clock(x.shift.start) + ' से' : x.state === 'done' ? `${clock(x.shift.start)}–${clock(x.shift.end)}` : x.owed ? rs(x.owed) + ' बाकी' : ''}</span>${x.state === 'unknown' ? `<a class="tcall" href="tel:${h(x.worker.phone)}">फ़ोन करें</a>` : ''}</div></div>`).join('') || '<p class="small">इस फ़िल्टर में कोई नहीं। · Nobody in this filter.</p>'}
+<p class="tnote">हाज़िरी मज़दूर खुद लगाते हैं (बोलकर या दबाकर)। इससे पैसा नहीं जुड़ता; पैसा सिर्फ़ शाम की एंट्री और आपकी पुष्टि से। · Check-ins are the worker's own report and never add wages.</p></div>`;
+  }
+  function bindTeam(root) {
+    root.onclick = (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.crewst) { crewF.st = b.dataset.crewst; setH(root, teamPanel()); }
+      else if (b.dataset.crewwork) { crewF.work = crewF.work === b.dataset.crewwork ? null : b.dataset.crewwork; setH(root, teamPanel()); }
+      else if (b.dataset.crewsay) { const r = crewSpeech(store.crew(me.id)); speak(r.hi, null, r.en); }
+      else if (b.dataset.crewask) listen((t) => {
+        const all = store.crew(me.id), T_ = String(t), one = all.find((x) => T_.includes(x.worker.name) || (x.worker.code && T_.toUpperCase().replace(/\s/g, '').includes(x.worker.code)));
+        if (one) { const s_ = ST[one.state]; const hi = `${one.worker.name}: ${s_[0]}${one.shift ? ', ' + clock(one.shift.start) + ' से' : ''}।`; speak(hi, null, `${one.worker.name}: ${s_[1]}.`); toast(hi); }
+        else { const r = crewSpeech(all); speak(r.hi, null, r.en); toast(r.en); }
+      }, (st) => b.classList.toggle('listening', st === 'on'));
+    };
+  }
   function startCard(items, id) {
     const done = items.filter((x) => x.done).length;
     if (done === items.length || startHidden(id)) return '';
@@ -3002,16 +3344,19 @@ ${isW ? `<div class="ob-field"><span class="onb-label">क्या काम �
   function worker(t, isNew) {
     tab = t;
     app.innerHTML = `${cover(me.name + ' की डायरी', 'मज़दूर · Worker', 'worker', '<button class="chip" id="outBtn">लॉगआउट</button>')}
-<section class="stats"><div class="stat due-stat"><div class="k">आपका बाकी पैसा</div><div class="v" id="wDue">₹0</div></div><div class="stat-side"><div class="stat"><div class="k">काम के दिन, साल भर</div><div class="v" id="wDays">0</div></div><div class="stat"><span id="wSeal" class="sealbadge ok">रिकॉर्ड सुरक्षित ✓</span></div></div></section>
-<nav class="tabs"><button class="tab" data-t="talk">बोलिए</button><button class="tab" data-t="hisaab">हिसाब</button><button class="tab" data-t="contractors">ठेकेदार <span class="badge" id="cBadge" hidden></span></button></nav>
-<main class="panel active" id="wTalk"><div id="wStart"></div><div class="msgs" id="msgs" aria-live="polite"></div></main>
+<section class="hero w"><div class="hero-in"><div class="hero-k">आपका बाकी पैसा · Owed to you</div><div class="hero-v"><span id="wDue">₹0</span><button type="button" class="hero-say" id="heroSay" aria-label="सुनें · Listen">${ICON.spk}</button></div>
+<div class="hero-meta"><span><b id="wDays">0</b> दिन काम</span><span class="hero-code">${h(me.code)}</span><span id="wSeal" class="sealbadge ok">रिकॉर्ड सुरक्षित ✓</span></div></div>${heroArt(0)}${heroAva()}</section>
+<nav class="tabs"><button class="tab" data-t="talk">${tIcon('talk')}बोलिए</button><button class="tab" data-t="hisaab">${tIcon('hisaab')}हिसाब</button><button class="tab" data-t="contractors">${tIcon('people')}ठेकेदार <span class="badge" id="cBadge" hidden></span></button></nav>
+<main class="panel active" id="wTalk"><div id="wShift"></div><div id="wStart"></div><div class="msgs" id="msgs" aria-live="polite"></div></main>
 <main class="panel" id="wHisaab"></main>
 <main class="panel" id="wCon"></main>
 <footer class="dock" id="wDock"><div id="interim" class="interim" hidden></div>
 <div class="examples"><span class="exlabel">ऐसे बोलिए:</span>${exChips()}</div>
 <div class="dock-row"><form class="typeform" id="tf"><input id="ti" autocomplete="off" placeholder="या यहाँ लिखें… / or type here" aria-label="Type"><button class="send">भेजें</button></form>
-<button id="mic" class="mic" aria-label="बोलने के लिए दबाएँ">${MIC}<span class="rings"></span></button><div class="mic-caption" id="micCap">दबाकर बोलिए · बाकी मैं पूछ लूँगा</div></div></footer>`;
+<div class="micwrap" id="micWrap">${wave()}<button id="mic" class="mic" aria-label="बोलने के लिए दबाएँ">${MIC}<span class="rings"></span></button>${wave()}</div><div class="mic-caption" id="micCap">दबाकर बोलिए · बाकी मैं पूछ लूँगा</div></div></footer>`;
     $('#outBtn').onclick = logout;
+    $('#heroAva').onclick = () => photoSheet(() => worker(tab));
+    $('#heroSay').onclick = () => { const v = store.workerView(me.id); speak(`आपका कुल ${v.totalOwed} रुपये बाकी है। साल भर में ${v.workDays} दिन काम दर्ज है।`, null, `You are owed Rs ${v.totalOwed}. ${v.workDays} work days this year.`); };
     app.querySelectorAll('.tab').forEach((b) => (b.onclick = () => wTab(b.dataset.t)));
     chat = $('#msgs');
     app.querySelectorAll('[data-ex]').forEach((b) => (b.onclick = () => wSend(b.dataset.ex, 'chip')));
@@ -3060,6 +3405,12 @@ ${isW ? `<div class="ob-field"><span class="onb-label">क्या काम �
       speak(r.hi, () => { const b = $('#codeMic'); if (b) b.click(); }, r.en);
       return;
     }
+    if (shiftPicking) {
+      const opt = store.shiftToday(me.id).links.find((l) => l.name && String(text).includes(l.name));
+      if (opt) { doShift('start', opt.linkId, text, 'voice'); conv = false; micIdle(); return; }
+    }
+    const si = store.isIdle(me.id) ? shiftIntent(text) : null;
+    if (si) { doShift(si, null, text, 'voice'); conv = false; micIdle(); return; }
     const r = store.say(me.id, text);
     let extra = '';
     if (r.record) extra = `<button class="action primary" data-complain="${h(r.record.contractor)}">शिकायत का रास्ता देखें · What to do</button>`;
@@ -3073,13 +3424,14 @@ ${isW ? `<div class="ob-field"><span class="onb-label">क्या काम �
     if (conv && more) speak(r.hi, () => conv && wListen(), r.en);
     else { speak(r.hi, null, r.en); conv = false; micIdle(); }
   }
-  function micIdle() { const m = $('#mic'); if (m) m.classList.remove('listening'); const c = $('#micCap'); if (c) c.textContent = 'दबाकर बोलिए · बाकी मैं पूछ लूँगा'; const i = $('#interim'); if (i) i.hidden = true; }
+  function micIdle() { const mw_ = $('#micWrap'); if (mw_) mw_.classList.remove('on'); const m = $('#mic'); if (m) m.classList.remove('listening'); const c = $('#micCap'); if (c) c.textContent = 'दबाकर बोलिए · बाकी मैं पूछ लूँगा'; const i = $('#interim'); if (i) i.hidden = true; }
   function stopConv() { conv = false; if ('speechSynthesis' in window) speechSynthesis.cancel(); micIdle(); }
   const bestGuess = VX.bestGuess;
   function wListen() {
     const rec = listen((t) => wSend(t, 'voice'), (st, x) => {
       const mic = $('#mic'), cap = $('#micCap'), it = $('#interim');
       if (!mic) return;
+      const mw_ = $('#micWrap'); if (mw_) mw_.classList.toggle('on', st === 'on' || (st === 'text' && mw_.classList.contains('on')));
       if (st === 'on') { mic.classList.add('listening'); cap.textContent = 'सुन रहा हूँ… बोलकर रुकिए · रोकने के लिए फिर दबाएँ'; it.hidden = false; it.textContent = 'बोलिए…'; }
       if (st === 'text') it.textContent = x;
       if (st === 'off' || st === 'error') { mic.classList.remove('listening'); if (st === 'error') { conv = false; micIdle(); if (x === 'not-allowed' || x === 'service-not-allowed') bot({ hi: 'माइक की अनुमति नहीं है। नीचे लिखकर भी चला सकते हैं।', en: 'Microphone is blocked here; you can type below.' }); } }
@@ -3098,6 +3450,7 @@ ${isW ? `<div class="ob-field"><span class="onb-label">क्या काम �
     const c90 = store.workCertificate(me.id);
     const actL = v.links.filter((l) => l.status === 'active'), pendL = v.links.filter((l) => l.status === 'pending');
     const allE = v.accounts.flatMap((a) => a.entries);
+    if (setH($('#wShift'), shiftCard())) bindShift($('#wShift'));
     if (setH($('#wStart'), startCard([
       { hi: 'खाता बना', en: 'Account created', done: true },
       { hi: 'ठेकेदार जोड़ें और करार करें', en: 'Add your contractor, agree the rate', done: actL.length > 0, note: pendL.length ? 'जवाब का इंतज़ार · waiting' : '', go: 'contractors' },
@@ -3360,24 +3713,29 @@ ${letter}
   function contractor(t, isNew) {
     tab = t;
     app.innerHTML = `${cover(me.name + ' ठेकेदार', (me.firm ? me.firm + ' · ' : '') + 'कोड ' + me.code, 'contractor', '<button class="chip" id="outBtn">लॉगआउट</button>')}
-<section class="stats"><div class="stat due-stat"><div class="k">मज़दूरों का बाकी (आपने माना)</div><div class="v" id="cOwed">₹0</div></div><div class="stat-side"><div class="stat"><div class="k">मज़दूर</div><div class="v" id="cW">0</div></div><div class="stat"><div class="k">पुष्टि बाकी</div><div class="v" id="cP">0</div></div></div></section>
+<section class="hero c"><div class="hero-in"><div class="hero-k">मज़दूरों का बाकी (आपने माना) · Owed by you</div><div class="hero-v"><span id="cOwed">₹0</span><button type="button" class="hero-say" id="heroSayC" aria-label="सुनें · Listen">${ICON.spk}</button></div>
+<div class="hero-meta"><span><b id="cW">0</b> मज़दूर</span><span><b id="cP">0</b> पुष्टि बाकी</span><span class="hero-code">${h(me.code)}</span></div></div>${heroArt(1)}${heroAva()}</section>
 <div class="scorebar" id="cScore"></div><div id="cStart" style="padding:10px 14px 0"></div>
-<nav class="tabs"><button class="tab" data-t="inbox">इनबॉक्स <span class="badge" id="iBadge" hidden></span></button><button class="tab" data-t="workers">मज़दूर</button><button class="tab" data-t="code">मेरा कोड</button></nav>
-<main class="panel active" id="cInbox"></main><main class="panel" id="cWorkers"></main><main class="panel" id="cCode"></main>`;
+<nav class="tabs"><button class="tab" data-t="team">${tIcon('people')}टीम</button><button class="tab" data-t="inbox">${tIcon('inbox')}इनबॉक्स <span class="badge" id="iBadge" hidden></span></button><button class="tab" data-t="workers">${tIcon('people')}मज़दूर</button><button class="tab" data-t="code">${tIcon('code')}कोड</button></nav>
+<main class="panel" id="cTeam"></main><main class="panel active" id="cInbox"></main><main class="panel" id="cWorkers"></main><main class="panel" id="cCode"></main>`;
     $('#outBtn').onclick = logout;
+    $('#heroAva').onclick = () => photoSheet(() => contractor(tab));
+    bindTeam($('#cTeam'));
     app.querySelectorAll('.tab').forEach((b) => (b.onclick = () => cTab(b.dataset.t)));
+    $('#heroSayC').onclick = () => { const v = store.contractorView(me.id); speak(`आपके ${v.workers.length} मज़दूर हैं। आपने ${v.totalOwed} रुपये बाकी माने हैं। ${v.inbox.length} एंट्री पुष्टि के लिए बाकी हैं।`, null, `${v.workers.length} workers. You owe Rs ${v.totalOwed}. ${v.inbox.length} entries to confirm.`); };
     cRefresh(); cTab(t);
     if (isNew) toast('खाता बन गया। यह कोड अपने मज़दूरों को दीजिए।');
   }
   function cTab(t) {
     tab = t;
     app.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b.dataset.t === t));
-    $('#cInbox').classList.toggle('active', t === 'inbox'); $('#cWorkers').classList.toggle('active', t === 'workers'); $('#cCode').classList.toggle('active', t === 'code');
+    $('#cTeam').classList.toggle('active', t === 'team'); $('#cInbox').classList.toggle('active', t === 'inbox'); $('#cWorkers').classList.toggle('active', t === 'workers'); $('#cCode').classList.toggle('active', t === 'code');
   }
   function cRefresh() {
     if (!me || me.role !== 'contractor' || !$('#cOwed')) return;
     const v = store.contractorView(me.id);
     $('#cOwed').textContent = rs(v.totalOwed); $('#cW').textContent = v.workers.length; $('#cP').textContent = v.inbox.length;
+    setH($('#cTeam'), teamPanel());
     let shared = false; try { shared = localStorage.getItem('dd-shared-' + me.id) === '1'; } catch (e) { /* blocked */ }
     if (setH($('#cStart'), startCard([
       { hi: 'खाता बना', en: 'Account created', done: true },
@@ -3397,7 +3755,7 @@ ${letter}
       + v.proposals.map((e) => `<div class="icard"><div><b>${h(e.worker)}</b> का प्रस्ताव · ${h(e.dateHi)}<br><span class="small">आपने कहा था: “${h(e.disputeReply || '')}”</span><br>मज़दूर कहते हैं: <b>${h(claimText(e.proposal.set))}</b></div><div class="row2"><button class="yesb" data-propyes="${e.id}" data-w="${e.workerId}">प्रस्ताव मानें</button><button class="nob" data-propno="${e.id}" data-w="${e.workerId}">नहीं</button></div></div>`).join('')
       + v.payDisputes.map((p) => `<div class="icard remind"><div><b>${h(p.worker.name)}</b> ने कहा: ${rs(p.amount)} का भुगतान (${h(p.atHi)}) नहीं मिला।</div><div class="row2"><a class="onb-alt" href="tel:${h(p.worker.phone)}">फ़ोन करें</a><button class="onb-alt" data-pdseen="${p.id}">देख लिया</button></div></div>`).join('')
       + v.reminders.map((r) => `<div class="icard remind"><div><b>${h(r.worker.name)} ने याद दिलाया</b><br>${rs(r.amount)} बाकी, ${r.days} दिन का${r.since ? `, ${h(D.dateHi(r.since))} से` : ''}।</div><div class="row2"><a class="onb-alt" href="tel:${h(r.worker.phone)}">फ़ोन करें</a><button class="onb-alt" data-seen="${r.id}">देख लिया</button></div></div>`).join('')
-      + v.requests.map((r) => `<div class="icard"><div><b>${h(r.worker.name)}</b> ने काम का करार भेजा<br><span class="small">मोबाइल ${h(r.worker.phone)} · रेट <b>${rs(r.rate)}</b> रोज़${r.terms ? ' · ' + CYC[r.terms.cycle] : ''}${r.site ? ' · ' + h(r.site) : ''}${r.oldEntries ? ` · ${r.oldEntries} पुरानी एंट्री` : ''}</span>${r.signs && r.signs.worker ? `<div class="said">मज़दूर ने बोलकर कहा: “${h(r.signs.worker.said)}”</div>` : ''}</div>
+      + v.requests.map((r) => `<div class="icard"><div><span class="reqhead">${avatar(r.worker, 40)}<span><b>${h(r.worker.name)}</b> ने काम का करार भेजा</span></span><span class="small">मोबाइल ${h(r.worker.phone)} · रेट <b>${rs(r.rate)}</b> रोज़${r.terms ? ' · ' + CYC[r.terms.cycle] : ''}${r.site ? ' · ' + h(r.site) : ''}${r.oldEntries ? ` · ${r.oldEntries} पुरानी एंट्री` : ''}</span>${r.signs && r.signs.worker ? `<div class="said">मज़दूर ने बोलकर कहा: “${h(r.signs.worker.said)}”</div>` : ''}</div>
 <div class="row2"><button class="yesb" data-acc="${r.id}">करार सुनें, मंज़ूर करें</button><button class="nob" data-dec="${r.id}">मना करें</button></div></div>`).join('')
       + v.inbox.map((e) => `<div class="icard" data-e="${e.id}"><div><b>${h(e.worker)}</b> · ${h(e.dateHi)}${e.site ? ' · ' + h(e.site) : ''}${e.work ? ' · ' + h(e.work) : ''}<br>तय <b>${rs(e.agreed)}</b>, दिए <b>${rs((e.paid || 0) + (e.advance || 0))}</b>, बाकी <b class="red">${rs(e.due)}</b>${e.transcript ? `<div class="said">“${h(e.transcript)}”</div>` : ''}</div>
 <div class="row2"><button class="yesb" data-yes="${e.id}" data-w="${e.workerId}">हाँ, सही है</button><button class="nob" data-no="${e.id}" data-w="${e.workerId}">नहीं, गलत है</button><button class="micsm" data-mic="${e.id}" data-w="${e.workerId}" aria-label="बोलकर जवाब दें">${MIC}</button></div>
@@ -3425,7 +3783,7 @@ ${letter}
 <p class="small">मज़दूर से उसका 6 अक्षर का मज़दूर कोड लीजिए। · Ask the worker for their code.</p>
 <div class="vrow"><input class="code-input" id="wCode" maxlength="10" autocomplete="off" autocapitalize="characters" placeholder="कोड या मोबाइल">${micBtn('wCodeMic', 'कोड बोलें')}</div><div class="heardline"></div><div id="wOut"></div></div>`
       + v.sent.map((l) => `<div class="lcard"><h3><span>${h(l.worker.name)}</span><span class="pill worker">जवाब का इंतज़ार</span></h3><div class="small">रेट ${rs(l.rate)} रोज़${l.site ? ' · ' + h(l.site) : ''} · कोड ${h(l.worker.code)}</div></div>`).join('')
-      + (v.workers.length ? v.workers.map((w) => `<div class="lcard"><h3><span>${h(w.worker.name)}</span><span class="amt ${w.owed ? '' : 'zero'}">${w.owed ? rs(w.owed) + ' बाकी' : 'हिसाब साफ़'}</span></h3>
+      + (v.workers.length ? v.workers.map((w) => `<div class="lcard"><h3><span class="wname">${avatar(w.worker, 36)}${h(w.worker.name)}</span><span class="amt ${w.owed ? '' : 'zero'}">${w.owed ? rs(w.owed) + ' बाकी' : 'हिसाब साफ़'}</span></h3>
 <div class="days"><b>${w.days}</b> दिन काम${w.confirmedDays ? `, <b>${w.confirmedDays}</b> की आपने पुष्टि की` : ''}${w.firstDay ? ` · ${h(D.dateHi(w.firstDay))} से` : ''}</div>
 <div class="small">रेट ${rs(w.link.rate)} रोज़${w.link.terms ? ' · ' + CYC[w.link.terms.cycle] : ''}${w.link.site ? ' · ' + h(w.link.site) : ''} · <a href="tel:${h(w.worker.phone)}">${h(w.worker.phone)}</a>${w.pending ? ` · ${w.pending} पुष्टि बाकी` : ''}${w.disputed ? ` · ${w.disputed} विवाद` : ''}</div>
 <div class="paybox"><div class="vrow"><input class="onb-input" inputmode="numeric" placeholder="₹ दिए · paid" data-payin="${w.worker.id}"><button type="button" class="micsm" data-paymicc="${w.worker.id}" aria-label="रकम बोलें">${MIC}</button><button class="yesb" data-paygo="${w.worker.id}">भुगतान दर्ज</button></div>${w.payments.length ? `<div class="payhist">${w.payments.slice(0, 4).map((p) => `${rs(p.amount)} · ${h(p.atHi)} · ${p.status === 'confirmed' ? 'मज़दूर ने माना ✓' : p.status === 'disputed' ? 'मज़दूर ने कहा नहीं मिला' : 'मज़दूर की पुष्टि बाकी'}`).join('<br>')}</div>` : ''}</div>
