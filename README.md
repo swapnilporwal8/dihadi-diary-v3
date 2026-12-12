@@ -1,2 +1,111 @@
-# dihadi-diary-v3
-Dihadi Diary v3: Hindi voice wage diary and voice-signed work agreements for daily-wage workers and contractors
+# दिहाड़ी डायरी · Dihadi Diary
+
+A Hindi voice wage diary and voice-signed work agreement for daily-wage construction workers who can speak but often cannot read.
+
+**Live app:** https://swapnilporwal8.github.io/dihadi-diary-v3/ (open in Chrome; the mic needs HTTPS)
+
+Built for the Scaler x Wispr Flow "India Runs on Voice" hackathon by Swapnil Porwal and Nikhil Porwal.
+
+## The problem
+
+Work on a site is agreed by word of mouth. At the end of the week the contractor pays less, or late, or not at all, and the worker has nothing to show. Since the Labour Codes came into force on 21 Nov 2025 every worker must get an appointment letter and wages on time, but a written letter is of no use to someone who cannot read it.
+
+## What it does
+
+**For the worker**
+- **Voice-signed agreement.** The rate, work, site, hours, pay cycle (daily or weekly) and start date are read out in Hindi. The worker signs by saying "हाँ, मैं सहमत हूँ". The contractor accepts by voice or tap. Both spoken signatures are kept on a printable appointment-letter page with a seal code.
+- **Speak the day.** "आज पप्पू के साथ शटरिंग किया, 700 तय था, 300 मिला". The app pulls out the contractor, work, agreed and paid amounts, reads them back, takes corrections by voice ("700 नहीं 650") and saves on "हाँ". If something is missing it asks, then listens again on its own.
+- **Ledger per contractor.** What is owed, days worked, which days the contractor confirmed, and what is overdue under the agreed pay cycle.
+- **Labour card.** Days worked in the last 12 months toward the 90 needed to register with the construction workers' welfare board (BOCW Act, section 12), and a work certificate PDF with each contractor's days and their in-app certification.
+- **When wages are not paid.** A reminder to the contractor first. Then a complaint letter addressed to the place the worker picks (India Labourline, a labour department claim under section 45 of the Code on Wages, free legal aid through DLSA, or the SAMADHAN portal), with steps for how to submit there. The letter is a real A4 PDF that can be shared on WhatsApp.
+
+**For the contractor**
+- Confirms each day by voice or tap. Confirmed days get a green "पक्की" stamp; a disagreement gets a red "विवाद" stamp with his words kept beside it.
+- Records payments, which the worker confirms; a confirmed payment clears the oldest unpaid days first.
+- Sees overdue wages before the worker has to complain.
+- Certifies a worker's days by voice for the labour card.
+- Builds a **fairness score** (paid by the agreed date, answers entries, few disputes, minimum wage or more), which workers see before they sign an agreement.
+
+**Disputes**
+When the contractor says "नहीं, 500 दिए थे", the app reads his claim. The worker can accept it, keep his own version, or offer an amount in between; the contractor accepts or refuses the offer. Every settled change is logged with its reason. If it stays unresolved, the complaint letter shows both sides day by day.
+
+## Voice
+
+- Hindi by default, English with one tap (the mic chip in the top bar). Mixed Hinglish works too.
+- Number words ("साढ़े छह सौ" = 650, "seven hundred fifty"), "yesterday", "nothing paid", hours that are not rupees ("8 घंटे").
+- Codes and phone numbers can be spoken ("पी ए पी यू 42" becomes PAPU42).
+- Navigation by voice: "मेरा करार दिखाओ", "नया ठेकेदार जोड़ो", "आज छुट्टी थी", "पैसे नहीं मिले".
+- The speech engine's top three guesses are scored and the one the diary can act on is used.
+- Checks before saving: a daily wage under 150 ("70 or 700?"), or paid more than agreed, is asked about once.
+- Typing and buttons work everywhere voice does.
+
+## How it is built
+
+- **No LLM and no API keys.** A rule-based parser for Devanagari, Roman Hinglish and English, plus a dialogue state machine. It works offline, costs nothing per entry and behaves the same every time.
+- **Tamper evidence.** Every change (entry, confirmation, dispute, amendment, deletion) is an event in a SHA-256 hash chain. An edit, insert or delete made outside the app is caught and named. Agreement terms are sealed with their own hash.
+- **Pay-date engine** following the Code on Wages: daily-rated wages are due at the end of the shift, weekly-rated before the weekly holiday.
+- **Minimum-wage check** against Delhi's notified rates (from 1 Apr 2025); other states are not added yet.
+- **Offline-first cloud sync (optional).** Supabase over plain REST, no library. Each phone keeps working without a network. Pushes carry a version check. If two phones changed the same worker's diary, entries are merged one by one and the event log is replayed onto the shared part, so the hash chain stays unbroken.
+- **Installable app.** Manifest, icons and a service worker, so it opens full screen and works offline on Android.
+- **Single file.** `index.html` holds the whole app (about 290 KB). No build step.
+
+## System check
+
+Tap **System check** on the login screen or the two-phone screen. It runs 79 tests on the real code, on a scratch copy of the data:
+off-script Hindi and English sentences, contractor replies, spoken codes and numbers, end-to-end flows (agreement, entry, confirmation, dispute settlement, payments, fairness score, work certificate, complaint letter), two-phone sync and merge, and tamper detection. It also checks the device: speech recognition, a Hindi voice, storage and network.
+
+## Try it
+
+Open the live link. On a wide screen you get two phones side by side (worker and contractor) sharing one record. **Mentor guide** lists sentences to try. **Reset demo data** restores the demo.
+
+| Name | Role | Mobile | PIN | Code |
+|---|---|---|---|---|
+| रमेश | worker | 9876543210 | 1234 | RMSH27 |
+| मोहन | worker | 9123456780 | 1234 | MHN38K |
+| पप्पू | contractor | 9811122233 | 1111 | PAPU42 |
+| राजू | contractor | 9822233344 | 2222 | RAJU17 |
+
+All names and data are made up.
+
+**Run locally:** serve the folder over HTTP, for example `python3 -m http.server 8000`, and open http://localhost:8000. The mic works on localhost in Chrome.
+
+## Cloud sync (optional)
+
+So that separate phones share one record:
+
+1. Create a free Supabase project.
+2. In its SQL Editor, run once:
+
+```sql
+create table public.dihadi_state (
+  id text primary key,
+  data jsonb not null,
+  version bigint not null default 0,
+  updated_at timestamptz not null default now()
+);
+alter table public.dihadi_state enable row level security;
+create policy "demo read"   on public.dihadi_state for select using (true);
+create policy "demo insert" on public.dihadi_state for insert with check (true);
+create policy "demo update" on public.dihadi_state for update using (true);
+```
+
+3. In the app, open **Cloud sync** and paste the Project URL and the publishable key (`sb_publishable_...`). Never the secret key; the app refuses it.
+4. Other phones join by scanning the QR code on that screen.
+
+These policies are open and meant for demo data only. Real workers' data needs per-user rules first.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `index.html` | The whole app |
+| `manifest.webmanifest` | Install details (name, icons, colours) |
+| `sw.js` | Service worker: offline cache; sync calls always go to the network |
+| `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` | App icons |
+
+## Honest limits
+
+- The voice flow has been tested by the team and with automated checks, not yet with workers on a real site.
+- Speech recognition uses Chrome's Web Speech API, which needs an internet connection; everything else works offline.
+- Minimum-wage rates are Delhi's only.
+- The records are confirmed by both sides and tamper-evident, but they are not a legal certificate; the letter says so.

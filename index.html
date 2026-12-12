@@ -433,6 +433,21 @@ body.shell { overflow: auto; }
 .gd-tab td, .gd-tab th { border: 1px solid var(--line); padding: 5px 7px; text-align: left; }
 .lgv { display: flex; gap: 8px; }
 .instbtn { display: none !important; }
+.scorebar { display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 46px; border-bottom: 1px solid var(--line); background: #fff; font-size: 14px; }
+.scorebar b { font-family: var(--serif); font-size: 18px; padding-top: 3px; }
+.scorebar.good b { color: var(--stamp-g); } .scorebar.mid b { color: var(--marigold-dk); } .scorebar.bad b { color: var(--stamp-r); }
+.scorebar button { margin-left: auto; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 4px 10px; font-size: 13px; }
+.sparts { display: grid; gap: 6px; font-size: 13.5px; }
+.sparts div { display: grid; grid-template-columns: 9em 1fr 3em; gap: 8px; align-items: center; }
+.sparts i { display: block; height: 8px; border-radius: 4px; background: var(--line); position: relative; overflow: hidden; }
+.sparts i::after { content: ""; position: absolute; inset: 0; width: var(--w); background: var(--ink); }
+.cscore { font-size: 13.5px; margin-top: 4px; }
+.cscore.good { color: var(--stamp-g); } .cscore.mid { color: var(--marigold-dk); } .cscore.bad { color: var(--stamp-r); }
+.lcard90 { background: #fff; border: 1.5px solid var(--ink); border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; display: grid; gap: 6px; }
+.lcard90 .bar { height: 10px; border-radius: 5px; background: var(--line); overflow: hidden; }
+.lcard90 .bar i { display: block; height: 100%; background: var(--stamp-g); }
+.lcard90 .row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.lcard90 b { font-family: var(--serif); font-size: 18px; }
 .dbox { grid-column: 1 / -1; margin-top: 6px; background: #fff7f6; border: 1.5px solid var(--stamp-r); border-radius: 8px; padding: 8px 10px; display: grid; gap: 8px; font-size: 14.5px; line-height: 1.5; }
 .dbox .who { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; }
 .dbox .who b { font-weight: 600; color: var(--muted); }
@@ -815,13 +830,14 @@ function detectIntent(text) {
   const GIVE = ['ml', 'mlg', 'mlr', 'de', 'di', 'die', 'diya', 'diye', 'dena', 'dt', 'dr'];
   // a full wage note that also says "paise nahi mile" is still a wage note
   const isNote = spans.length && toks.some((t) => labelOf(t) === 'agreed');
+  if (!isNote && seq(MONEY, ['kt'], 2) && !spans.length) return { intent: 'dispute', toks };
   if (!isNote && ((seq(MONEY, NO, 2) && (seq(NO, GIVE, 1) || seq(MONEY, GIVE, 3))) || seq(NO, ['de', 'di', 'dena', 'dt'], 1) && has(['rh', 'rh', 'rah', 'rh']) || has(['shkt', 'cmplnt', 'kmplnt']) || seq(['phn', 'fn'], NO, 2) || seq(MONEY, ['rk', 'rok'], 2) || seq(['bhg'], ['gy', 'ga'], 1))) return { intent: 'dispute', toks };
   if (seq(['lbr', 'lbr'], ['krd', 'crd', 'kd'], 1) || seq(['ktn', 'ktn'], ['dn'], 1) || seq(['dn'], ['h', 'hg', 'hue', 'hua'], 1) && has(['ktn'])) return { intent: 'query_days', toks };
   if (seq(['ktn', 'ktn'], ['bk', 'bch', 'ln', 'dn'], 2) || seq(['bk'], ['ktn'], 2) || has(['hsb']) || seq(['ktn'], ['nklt', 'nkl', 'nklti'], 3)) return { intent: 'query_balance', toks };
   if ((has(['ntr', 'ntry']) && has(['htw', 'ht', 'htd', 'mt', 'dlt'])) || has(['dlt'])) return { intent: 'delete_last', toks };
   if (spans.length) return { intent: 'log_work', toks, spans };
   if (findContractor(toks) && (findWork(toks) || hasAny(toks, ['kiya', 'kia', 'kam', 'kaam', 'kari', 'kiye', 'ki']))) return { intent: 'log_work', toks, spans };
-  if (has(['cht', 'chth', 'chti', 'hldy', 'chuti']) || (seq(['km', 'kam'], NO, 1) && !has(MONEY))) return { intent: 'no_work', toks };
+  if (has(['cht', 'chth', 'chti', 'hldy', 'chuti', 'bmr', 'sck']) && !spans.length || (seq(['km', 'kam'], NO, 1) && !has(MONEY))) return { intent: 'no_work', toks };
   if (toks.length <= 5 && hasAny(toks, V.yes) && !hasAny(toks, V.no)) return { intent: 'yes', toks };
   if (toks.length <= 5 && hasAny(toks, V.no)) return { intent: 'no', toks };
   if (has(['md', 'mdd', 'hlp', 'ks', 'ky', 'kya']) && toks.length <= 6) return { intent: 'help', toks };
@@ -1207,6 +1223,11 @@ function continueDraft(w) {
     const l = d.contractor && linkFor(w, d.contractor);
     if (l) { d.contractor = l.name; if (d.agreed == null) { d.agreed = l.rate; d.agreedChecked = true; d.rateFromLink = true; } d.site = d.site || l.site || null; }
   }
+  // paid more than agreed: often a misheard amount, sometimes overtime or an advance. Ask once.
+  if (d.agreed > 0 && d.paid > d.agreed && !d.paidChecked) {
+    w.state = { mode: 'ask_field', field: 'paid_check', draft: d };
+    return R(`मिला ${d.paid}, तय ${d.agreed} से ज़्यादा है। सही है? सही हो तो "हाँ" बोलिए, नहीं तो मिली रकम बोलिए।`, `Paid ${d.paid} is more than the agreed ${d.agreed}. Correct? Say "yes", or say the amount you got.`, { act: 'ask', buttons: ['हाँ', String(d.agreed)] });
+  }
   // a daily wage under 150 is usually a misheard "sau" (70 vs 700): check before anything else
   if (d.agreed > 0 && d.agreed < 150 && !d.agreedChecked) {
     w.state = { mode: 'ask_field', field: 'agreed_check', draft: d };
@@ -1259,6 +1280,7 @@ function handle(w, text, opts = {}) {
     const nums = P.findNumbers(it.toks);
     if (nums.length) {
       if (st.field === 'agreed_check') { d.agreed = nums[0].value; d.agreedChecked = true; }
+      else if (st.field === 'paid_check') { d.paid = nums[0].value; d.paidChecked = true; }
       else d[st.field] = nums[0].value;
       if (st.field === 'paid' && nums[1]) d.advance = null;
       w.state.draft = d;
@@ -1266,6 +1288,7 @@ function handle(w, text, opts = {}) {
     }
     if (st.field === 'paid' && (it.intent === 'no' || /कुछ नहीं|kuch nahi|^\s*(0+|zero|शून्य|शुन्य|ज़ीरो|जीरो)\s*(मिला|मिले|रुपये|रुपए)?\s*$/i.test(raw))) { d.paid = 0; return continueDraft(w); }
     if (st.field === 'agreed_check' && it.intent === 'yes') { d.agreedChecked = true; return continueDraft(w); }
+    if (st.field === 'paid_check' && it.intent === 'yes') { d.paidChecked = true; return continueDraft(w); }
     if (it.intent !== 'log_work') return ASK[st.field] || HELP;
   }
 
@@ -1273,7 +1296,7 @@ function handle(w, text, opts = {}) {
     const d = st.draft;
     if (it.intent === 'yes') {
       const entry = { id: id(), ...d, due: undefined, status: 'worker', createdAt: new Date().toISOString(), transcript: d.transcript, audio: d.audio || null };
-      delete entry.due; delete entry.agreedChecked;
+      delete entry.due; delete entry.agreedChecked; delete entry.paidChecked;
       if (!entry.location) delete entry.location;
       w.entries.push(entry);
       delete entry.rateFromLink;
@@ -1545,7 +1568,7 @@ window.__dihadi.voice = { spokenCode, spokenDigits, bestGuess };
     const uid = (p) => p + now().toString(36) + Math.floor(rand() * 1e6).toString(36);
 
     let db;
-    const load = () => { try { db = JSON.parse(storage.getItem(KEY)); } catch (e) { db = null; } if (!db || db.v !== 3) { db = seed(); save(); } if (!db.payments) db.payments = []; return db; };
+    const load = () => { try { db = JSON.parse(storage.getItem(KEY)); } catch (e) { db = null; } if (!db || db.v !== 3) { db = seed(); save(); } if (!db.payments) db.payments = []; if (!db.certs) db.certs = []; return db; };
     const save = () => { try { storage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* storage full or blocked */ } markDirty(); };
     const fresh = () => load(); // read again: the other phone may have written
 
@@ -1604,7 +1627,7 @@ window.__dihadi.voice = { spokenCode, spokenDigits, bestGuess };
         return { ...r, ...l, state: st, entries: listMerge(b.entries, l.entries, r.entries), notifications: listMerge(b.notifications, l.notifications, r.notifications), links: pick(b.links, l.links, r.links) || r.links, historicDays: pick(b.historicDays, l.historicDays, r.historicDays), log: w.log };
       };
       const diariesMerge = (b = {}, l = {}, r = {}) => { const out = {}; for (const k of new Set([...Object.keys(b), ...Object.keys(l), ...Object.keys(r)])) { const B = b[k], Lx = l[k], R = r[k]; const both = Lx && R && S(Lx) !== S(B) && S(R) !== S(B) && S(Lx) !== S(R); const v = both ? diaryMerge(B, Lx, R) : pick(B, Lx, R); if (v !== undefined) out[k] = v; } return out; };
-      const out = { ...theirs, v: theirs.v || mine.v, users: mapMerge(base.users, mine.users, theirs.users), diaries: diariesMerge(base.diaries, mine.diaries, theirs.diaries), links: listMerge(base.links, mine.links, theirs.links), reminders: listMerge(base.reminders, mine.reminders, theirs.reminders), payments: listMerge(base.payments, mine.payments, theirs.payments) };
+      const out = { ...theirs, v: theirs.v || mine.v, users: mapMerge(base.users, mine.users, theirs.users), diaries: diariesMerge(base.diaries, mine.diaries, theirs.diaries), links: listMerge(base.links, mine.links, theirs.links), reminders: listMerge(base.reminders, mine.reminders, theirs.reminders), payments: listMerge(base.payments, mine.payments, theirs.payments), certs: listMerge(base.certs, mine.certs, theirs.certs) };
       return { db: out, conflicts };
     }
     async function pull() {
@@ -1938,6 +1961,72 @@ window.__dihadi.voice = { spokenCode, spokenDigits, bestGuess };
       return out;
     }
 
+    // ---------- fair-contractor score ----------
+    // Built only from what both sides confirmed in the app: paying by the agreed date, answering entries,
+    // few disputes, and agreements at or above the minimum wage. Shown to workers before they sign.
+    function contractorScore(contractorId) {
+      fresh();
+      const links = db.links.filter((l) => l.contractorId === contractorId && l.status === 'active');
+      let dueTotal = 0, lateTotal = 0, answered = 0, all = 0, disputed = 0, fairRate = 0;
+      for (const l of links) {
+        const w = db.diaries[l.workerId]; if (!w) continue;
+        const cycle = l.terms ? l.terms.cycle : 'daily', today = D.todayISO();
+        for (const e of w.entries.filter((x) => x.contractorId === contractorId)) {
+          all++;
+          if (e.status === 'verified' || e.status === 'disputed' || e.disputeReply) answered++;
+          if (e.status === 'disputed' || e.disputeReply) disputed++;
+          if (payBy(e.date, cycle) < today) { dueTotal += e.agreed || 0; lateTotal += due(e); }
+        }
+        if (minWageCheck(l.rate, l.terms ? l.terms.work : null).ok) fairRate++;
+      }
+      if (all < 3) return { score: null, workers: links.length, entries: all, hi: 'नया ठेकेदार: अभी स्कोर के लिए काफ़ी रिकॉर्ड नहीं', en: 'New contractor: not enough record yet' };
+      const parts = {
+        onTime: dueTotal ? Math.max(0, 1 - lateTotal / dueTotal) : 1,
+        answers: answered / all,
+        calm: answered ? 1 - disputed / answered : 1,
+        fairRate: links.length ? fairRate / links.length : 1,
+      };
+      const score = Math.round(100 * (0.4 * parts.onTime + 0.25 * parts.answers + 0.2 * parts.calm + 0.15 * parts.fairRate));
+      const label = score >= 80 ? { hi: 'भरोसेमंद ठेकेदार', en: 'Reliable' } : score >= 60 ? { hi: 'ठीक-ठाक, ध्यान दें', en: 'Fair, watch out' } : { hi: 'सावधान: भुगतान में दिक्कत', en: 'Caution: payment problems' };
+      return { score, parts, workers: links.length, entries: all, label, hi: `निष्पक्षता स्कोर ${score}/100 · ${label.hi}`, en: `Fairness score ${score}/100 · ${label.en}` };
+    }
+
+    // ---------- work certificate for the labour card (BOCW Act s.12: 90 days in the preceding 12 months) ----------
+    function workCertificate(workerId) {
+      fresh();
+      const w = db.diaries[workerId], me_ = user(workerId), from = D.todayISO(-365);
+      const recent = w.entries.filter((e) => e.date >= from);
+      const byC = new Map();
+      for (const e of recent) {
+        const key = e.contractorId || 'name:' + e.contractor;
+        if (!byC.has(key)) byC.set(key, { contractor: e.contractorId ? view(user(e.contractorId)) : { name: e.contractor }, dates: new Set(), confirmed: new Set() });
+        const x = byC.get(key); x.dates.add(e.date); if (e.status === 'verified') x.confirmed.add(e.date);
+      }
+      const rows = [...byC.values()].map((x) => {
+        const ds = [...x.dates].sort();
+        const cert = x.contractor.id ? db.certs.filter((c) => c.workerId === workerId && c.contractorId === x.contractor.id).sort((a, b) => (a.at < b.at ? 1 : -1))[0] || null : null;
+        return { contractor: x.contractor, days: ds.length, confirmed: x.confirmed.size, first: ds[0], last: ds[ds.length - 1], cert };
+      }).sort((a, b) => b.days - a.days);
+      const appDays = new Set(recent.map((e) => e.date));
+      const earlier = (w.historicDays || []).filter((d) => d >= from && !appDays.has(d));
+      const confirmedDays = new Set(recent.filter((e) => e.status === 'verified').map((e) => e.date)).size;
+      const total = appDays.size + earlier.length;
+      return { worker: view(me_), rows, appDays: appDays.size, confirmedDays, earlierDays: earlier.length, total, need: 90, eligible: total >= 90, from, today: D.todayISO(), integrity: D.integrity(w) };
+    }
+    // the contractor certifies, by voice or tap, the days a worker did for him
+    function certifyDays(contractorId, workerId, sign) {
+      fresh();
+      const l = db.links.find((x) => x.workerId === workerId && x.contractorId === contractorId && x.status === 'active');
+      if (!l) return { error: 'link', hi: 'यह मज़दूर आपसे जुड़ा नहीं है।', en: 'Not linked.' };
+      const w = db.diaries[workerId], from = D.todayISO(-365);
+      const ds = [...new Set(w.entries.filter((e) => e.contractorId === contractorId && e.date >= from).map((e) => e.date))];
+      const c = { id: uid('cert'), workerId, contractorId, days: ds.length, at: iso(), said: sign && sign.said ? clean(sign.said, 120) : 'प्रमाणित', via: sign && sign.via === 'voice' ? 'voice' : 'tap' };
+      db.certs.push(c);
+      w.notifications.push({ id: uid('n'), hi: `${user(contractorId).name} ठेकेदार ने आपके ${ds.length} दिन के काम को प्रमाणित किया। लेबर कार्ड के प्रमाण पत्र में जुड़ गया।`, en: `${user(contractorId).name} certified your ${ds.length} days of work.` });
+      save();
+      return { ok: true, cert: c, hi: `${user(workerId).name} के ${ds.length} दिन प्रमाणित कर दिए।`, en: `Certified ${ds.length} days.` };
+    }
+
     // ---------- settling a dispute ----------
     // The contractor said "no, 600 was agreed". The worker can accept his version, keep his own,
     // or offer another amount that the contractor accepts or refuses. Every change is in the hash chain.
@@ -2051,7 +2140,7 @@ window.__dihadi.voice = { spokenCode, spokenDigits, bestGuess };
 
     // ---------- demo data ----------
     function seed() {
-      const d = { v: 3, users: {}, links: [], diaries: {}, reminders: [], payments: [] };
+      const d = { v: 3, users: {}, links: [], diaries: {}, reminders: [], payments: [], certs: [] };
       const mk = (id, role, name, phone, pin, extra) => { const salt = 'demo' + id; d.users[id] = { id, role, name, phone, pin: { salt, hash: hashPin(salt, pin) }, tries: { count: 0, until: 0 }, createdAt: '2026-11-01T09:00:00+05:30', work: null, area: null, firm: null, ...extra }; };
       mk('c1', 'contractor', 'पप्पू', '9811122233', '1111', { code: 'PAPU42', firm: 'पप्पू कंस्ट्रक्शन', area: 'दिल्ली' });
       mk('c2', 'contractor', 'राजू', '9822233344', '2222', { code: 'RAJU17', area: 'दिल्ली' });
@@ -2092,7 +2181,7 @@ window.__dihadi.voice = { spokenCode, spokenDigits, bestGuess };
       { role: 'contractor', name: 'राजू', phone: '9822233344', pin: '2222', code: 'RAJU17' },
     ];
     function seePayDispute(contractorId, id) { fresh(); const p = db.payments.find((x) => x.id === id && x.contractorId === contractorId); if (p) { p.seenAt = iso(); save(); } return { ok: !!p }; }
-    return { resolveDispute, answerProposal, recordPayment, answerPayment, seePayDispute, syncStatus, setSync, testSync, onSync: (f) => sync.listeners.push(f), syncNow: tick, merge3, agreement, previewAgreement, minWageCheck, payBy, overdueOf, MINWAGE, CYCLE, signup, login, resetPin, lookupCode, requestLink, answerLink, contractorRequest, workerAnswerLink, diary, say, takeNotifications, workerView, contractorView, respond, remind, seeReminder, complaint, reset, cleanPhone, cleanCode, DEMO, KEY };
+    return { contractorScore, workCertificate, certifyDays, resolveDispute, answerProposal, recordPayment, answerPayment, seePayDispute, syncStatus, setSync, testSync, onSync: (f) => sync.listeners.push(f), syncNow: tick, merge3, agreement, previewAgreement, minWageCheck, payBy, overdueOf, MINWAGE, CYCLE, signup, login, resetPin, lookupCode, requestLink, answerLink, contractorRequest, workerAnswerLink, diary, say, takeNotifications, workerView, contractorView, respond, remind, seeReminder, complaint, reset, cleanPhone, cleanCode, DEMO, KEY };
   }
   return { createStore };
 });
@@ -2219,6 +2308,8 @@ window.dihadiGuide = function () {
     ['I worked with Pappu today, seven hundred agreed, got three hundred', 'English works too (tap the “हि” mic chip to switch voice to English)'],
     ['पप्पू पर कितना बाकी है', 'Balance'],
     ['मेरा करार दिखाओ', 'Open the voice-signed agreement'],
+    ['लेबर कार्ड के लिए कितने दिन हुए', 'Days toward the 90 needed for a labour card, with a work certificate PDF'],
+    ['(ठेकेदार) "क्यों?" स्कोर पर', 'Fairness score: paid on time, answers entries, few disputes, minimum wage'],
     ['नया ठेकेदार जोड़ो', 'Add a contractor by speaking the code or number'],
     ['पैसे नहीं मिले', 'Starts the unpaid-wages path: reminder, where to send, PDF letter'],
     ['(ठेकेदार के फ़ोन पर) नहीं, 500 दिए थे', 'Contractor disputes an entry; the worker accepts, keeps his word, or offers an amount'],
@@ -2261,6 +2352,8 @@ window.dihadiSelfTest = async function (show) {
     ['पिछली एंट्री हटाओ', { intent: 'delete_last' }],
     ['आज छुट्टी थी', { intent: 'no_work' }],
     ['आज काम नहीं मिला', { intent: 'no_work' }],
+    ['मैं बीमार हूँ', { intent: 'no_work' }],
+    ['पप्पू ने पैसे काट लिए', { intent: 'dispute' }],
     ['हाँ जी', { intent: 'yes' }],
   ];
   for (const [s, exp] of PW) {
@@ -2325,6 +2418,11 @@ window.dihadiSelfTest = async function (show) {
     t4('दोनों के बोले हस्ताक्षर दर्ज, करार पक्का · both spoken signatures stored', ag.link.status === 'active' && ag.signs.worker.via === 'voice' && ag.signs.contractor.via === 'voice' && ag.intact);
     const raw = JSON.parse(memS.getItem('selftest')); raw.links.find((x) => x.id === lk.link.id).terms.rate = 400; memS.setItem('selftest', JSON.stringify(raw));
     t4('करार की शर्त चुपके से बदली तो पकड़ा गया · silent change to terms detected', st.agreement(lk.link.id, 'w2').intact === false);
+    let pc = st.say('w2', 'आज पप्पू के साथ लोडिंग किया 700 तय था 900 मिला');
+    t4('तय से ज़्यादा मिला तो एक बार पूछता है · asks once when paid is more than agreed', pc.act === 'ask' && /ज़्यादा/.test(pc.hi), pc.hi);
+    pc = st.say('w2', '500');
+    t4('सही रकम बोली तो वही लिखी · takes the corrected amount', pc.card && pc.card.paid === 500 && pc.card.agreed === 700, JSON.stringify(pc.card || pc.hi));
+    st.say('w2', 'नहीं'); st.diary('w2');
     const dsp = st.workerView('w2').accounts[0].entries.find((e) => e.status === 'disputed');
     t4('ठेकेदार की असहमति से उसकी रकम समझी ("नहीं, 500 दिए थे" → मिला 500) · reads the contractor\'s claim', dsp && dsp.claim && dsp.claim.paid === 500, JSON.stringify(dsp && dsp.claim));
     st.resolveDispute('w2', dsp.id, 'counter', 400);
@@ -2339,6 +2437,12 @@ window.dihadiSelfTest = async function (show) {
     t4('ठेकेदार का भुगतान, मज़दूर की हाँ, बकाया ₹1,500 घटा (पुराने दिन पहले) · payment confirmed, dues fall oldest first', owedB - owedA === 1500 && Dg.integrity(st.diary('w1')).ok, `${owedB} -> ${owedA}`);
     const pay2 = st.recordPayment('c1', 'w1', 999, null); st.answerPayment('w1', pay2.payment.id, false);
     t4('मज़दूर ने कहा "नहीं मिला" तो ठेकेदार को दिखा · disputed payment shown to the contractor', st.contractorView('c1').payDisputes.some((p) => p.id === pay2.payment.id));
+    const sP = st.contractorScore('c1'), sR = st.contractorScore('c2');
+    t4('निष्पक्षता स्कोर: समय पर देने वाला ऊपर · fairness score ranks the on-time payer higher', sP.score != null && sR.score != null && sR.score > sP.score, `Raju ${sR.score}, Pappu ${sP.score}`);
+    const wc = st.workCertificate('w1');
+    t4('लेबर कार्ड प्रमाण पत्र: पिछले 12 महीने के दिन गिने · certificate counts the last 12 months', wc.total > 0 && wc.total === wc.appDays + wc.earlierDays && wc.rows.length >= 2, `${wc.total} days`);
+    st.certifyDays('c1', 'w1', { said: 'हाँ, प्रमाणित करता हूँ', via: 'voice' });
+    t4('ठेकेदार ने बोलकर दिन प्रमाणित किए, प्रमाण पत्र में जुड़े · contractor certification shows on the certificate', !!st.workCertificate('w1').rows.find((r) => r.contractor.id === 'c1').cert);
     const cp = st.complaint('w2', 'पप्पू');
     t4('शिकायत पत्र में दोनों पक्ष और नतीजा · complaint carries both sides and the outcome', cp.disputes.length === 1 && cp.disputes[0].history.some((x) => x.type === 'amended'));
     const mwc = st.minWageCheck(500, 'loading');
@@ -2485,6 +2589,8 @@ if (!window.__SHELL) {
     };
   }
   let lastVoiceFill = 0, lastHeard = '';
+  // redraw a list only when its content changed: a tap that lands during a refresh is not lost
+  const setH = (el, html) => { if (!el || el.__h === html) return false; el.__h = html; el.innerHTML = html; return true; };
   const micBtn = (id, label) => `<button type="button" class="micsm" id="${id}" aria-label="${label}">${MIC}</button>`;
 
   // The agreement, read out and signed by voice. onSign({ said, via }) runs when the person says yes.
@@ -2558,6 +2664,7 @@ ${mw(a.minWage)}
   // spoken requests that are about the app rather than a day's wages
   function navIntent(text) {
     const t = String(text);
+    if (/प्रमाण\s*पत्र|सर्टिफिकेट|certificate|लेबर\s*कार्ड\s*(का|के लिए)?\s*(कागज़|कागज|फ़ॉर्म|फॉर्म|प्रमाण)/i.test(t)) return 'cert';
     if (/करार|agreement|karar|एग्रीमेंट/i.test(t)) return 'karar';
     if (/(ठेकेदार|कोड|thekedar|contractor).*(जोड़|जोड|जुड़|add|jod)/i.test(t) || /नया ठेकेदार/.test(t)) return 'addc';
     return null;
@@ -2777,6 +2884,7 @@ ${isW ? `<div class="onb-label">क्या काम करते हैं? �
     chat.appendChild(m);
     if (via !== 'voice') conv = false;
     const nav = navIntent(text);
+    if (nav === 'cert') { const c = store.workCertificate(me.id); speak(`${c.total} दिन दर्ज हैं। प्रमाण पत्र खोल रहा हूँ।`, null, `${c.total} days recorded. Opening the certificate.`); conv = false; micIdle(); certView(() => worker('talk')); return; }
     if (nav === 'karar') {
       const act = store.workerView(me.id).links.filter((l) => l.status === 'active');
       const r = act.length ? { hi: `आपके ${act.length} करार हैं: ${act.map((l) => `${l.contractor.name} ठेकेदार, ${l.rate} रुपये रोज़, ${CYC[(l.terms || {}).cycle || 'daily']}`).join('; ')}। देखने के लिए नाम दबाइए।`, en: 'Your agreements are listed; tap one to open it.' }
@@ -2794,8 +2902,10 @@ ${isW ? `<div class="onb-label">क्या काम करते हैं? �
     const r = store.say(me.id, text);
     let extra = '';
     if (r.record) extra = `<button class="action primary" data-complain="${h(r.record.contractor)}">शिकायत का रास्ता देखें · What to do</button>`;
+    if (r.days != null) extra += `<button class="action primary" data-certbtn="1">काम का प्रमाण पत्र · Certificate</button>`;
     const el = bot(r, extra);
     const c = el.querySelector('[data-complain]'); if (c) c.onclick = () => complaint(c.dataset.complain);
+    const cb = el.querySelector('[data-certbtn]'); if (cb) cb.onclick = () => certView(() => worker('talk'));
     wRefresh();
     // hands-free: keep the conversation going while the app still needs an answer
     const more = r.act === 'ask' || r.act === 'readback' || (r.buttons && r.buttons.length);
@@ -2824,17 +2934,58 @@ ${isW ? `<div class="onb-label">क्या काम करते हैं? �
     const pend = v.links.filter((l) => l.status === 'pending').length;
     $('#cBadge').hidden = !pend; $('#cBadge').textContent = pend;
     // ledger, one account per contractor
-    $('#wHisaab').innerHTML = v.accounts.length ? v.accounts.map((a) => `<div class="lcard"><h3><span>${h(a.name)} ठेकेदार</span><span class="amt ${a.owed ? '' : 'zero'}">${a.owed ? rs(a.owed) + ' बाकी' : 'हिसाब साफ़'}</span></h3>
+    const c90 = store.workCertificate(me.id);
+    setH($('#wHisaab'), card90(c90) + (v.accounts.length ? v.accounts.map((a) => `<div class="lcard"><h3><span>${h(a.name)} ठेकेदार</span><span class="amt ${a.owed ? '' : 'zero'}">${a.owed ? rs(a.owed) + ' बाकी' : 'हिसाब साफ़'}</span></h3>
 <div class="days"><b>${a.days}</b> दिन काम${a.confirmedDays ? `, <b>${a.confirmedDays}</b> की पुष्टि` : ''}${a.firstDay ? ` · ${h(D.dateHi(a.firstDay))} से` : ''}</div>
 <div class="small">${a.link ? `रेट ${rs(a.link.rate)} रोज़ · भुगतान ${CYC[a.cycle]} · करार ✓` : 'कोड से नहीं जुड़े: "ठेकेदार" में उनका कोड जोड़िए'}${a.sinceHi && a.owed ? ` · ${h(a.sinceHi)} से बाकी` : ''}</div>
 ${a.overdue && a.overdue.amount ? `<div class="late">समय पर भुगतान नहीं हुआ: <b>${rs(a.overdue.amount)}</b>, ${a.overdue.count} दिन का, भुगतान की तारीख़ ${h(a.overdue.sinceHi)} थी (${a.overdue.days} दिन देर)। · Overdue under the agreed pay cycle.</div>` : ''}
 ${pendPay(a)}${a.entries.slice(0, 12).map((e) => wEntry(e)).join('')}${payHist(a)}
 ${a.owed ? `<button class="complain-btn" data-c="${h(a.name)}">पैसा नहीं मिला? · Not paid?</button>` : ''}</div>`).join('')
-      : `<div class="empty"><b>अभी कोई एंट्री नहीं।</b><br>"बोलिए" में माइक दबाकर आज का काम बोलिए।</div>`;
+      : `<div class="empty"><b>अभी कोई एंट्री नहीं।</b><br>"बोलिए" में माइक दबाकर आज का काम बोलिए।</div>`));
+    $('#wHisaab').querySelectorAll('[data-cert]').forEach((b) => (b.onclick = () => certView(() => worker('hisaab'))));
     $('#wHisaab').querySelectorAll('[data-c]').forEach((b) => (b.onclick = () => complaint(b.dataset.c)));
     bindDisputes($('#wHisaab'));
     wContractors(v);
   }
+  // ---------- fair-contractor score and the labour-card certificate ----------
+  const scoreCls = (s) => (s.score == null ? '' : s.score >= 80 ? 'good' : s.score >= 60 ? 'mid' : 'bad');
+  const scoreLine = (cid) => { const s = store.contractorScore(cid); return `<div class="cscore ${scoreCls(s)}">${s.score == null ? h(s.hi) : `निष्पक्षता स्कोर <b>${s.score}/100</b> · ${h(s.label.hi)} · ${s.workers} मज़दूर`}</div>`; };
+  function scoreSheet(cid) {
+    const s = store.contractorScore(cid); if (s.score == null) return toast(s.hi);
+    const P_ = [['समय पर भुगतान', 'Paid by the agreed date', s.parts.onTime, 40], ['एंट्री का जवाब', 'Answers entries', s.parts.answers, 25], ['कम विवाद', 'Few disputes', s.parts.calm, 20], ['न्यूनतम मज़दूरी', 'Minimum wage or more', s.parts.fairRate, 15]];
+    const ov = document.createElement('div'); ov.className = 'stx';
+    ov.innerHTML = `<div class="stx-card"><h2>निष्पक्षता स्कोर ${s.score}/100</h2><p style="margin:0">${h(s.label.hi)} · ${h(s.label.en)}</p>
+<div class="sparts">${P_.map(([a, b, v, wt]) => `<div><span>${a}<br><small style="color:#5b6575">${b} · ${wt}%</small></span><i style="--w:${Math.round(v * 100)}%"></i><span>${Math.round(v * 100)}%</span></div>`).join('')}</div>
+<p style="font-size:13px;color:#5b6575;margin:0">सिर्फ़ उन रिकॉर्ड से जो दोनों ने ऐप में दर्ज किए: ${s.workers} मज़दूर, ${s.entries} दिन। मज़दूर करार से पहले यह स्कोर देखते हैं। · Built only from records both sides kept in the app; workers see it before signing.</p>
+<button class="stx-close">बंद करें · Close</button></div>`;
+    document.body.appendChild(ov); ov.querySelector('.stx-close').onclick = () => ov.remove(); ov.onclick = (e) => { if (e.target === ov) ov.remove(); };
+  }
+  const card90 = (c) => `<div class="lcard90"><div class="row"><span>लेबर कार्ड के लिए काम के दिन · Labour card days</span><b>${c.total}/90</b></div><div class="bar"><i style="width:${Math.min(100, Math.round((c.total / 90) * 100))}%"></i></div><div class="small">${c.eligible ? 'आप पंजीकरण के लायक हैं।' : `${90 - c.total} दिन और।`} ${c.confirmedDays} दिन ठेकेदार ने ऐप में पक्के किए।</div><button class="kbtn" data-cert="1">काम का प्रमाण पत्र · Work certificate</button></div>`;
+  function certView(back) {
+    const c = store.workCertificate(me.id);
+    const fileName = `Dihadi-Diary-work-certificate-${String(c.worker.phone).slice(-4)}-${c.today}.pdf`;
+    app.innerHTML = `${cover('काम का प्रमाण पत्र', `${c.worker.name} · ${c.total}/90 दिन`, 'worker', '<button class="chip" id="ctBack">← वापस</button>')}
+<main class="panel active complaint"><div class="letter" id="letter">
+<h2>काम का प्रमाण पत्र</h2><div class="en">Certificate of construction work, for registration with the Building and Other Construction Workers Welfare Board · ${h(D.dateHi(c.today))}</div>
+<table><tr><th>मज़दूर · Worker</th><td>${h(c.worker.name)}<br>मोबाइल ${h(c.worker.phone)}${c.worker.work ? '<br>' + h(WORK[c.worker.work] || '') : ''}${c.worker.area ? '<br>' + h(c.worker.area) : ''}<br>दिहाड़ी डायरी कोड ${h(c.worker.code)}</td></tr><tr><th>अवधि · Period</th><td>${h(D.dateHi(c.from))} ${c.from.slice(0, 4)} से ${h(D.dateHi(c.today))} ${c.today.slice(0, 4)} (पिछले 12 महीने)</td></tr></table>
+<table class="rows"><tr><th>ठेकेदार · Contractor</th><th>दिन</th><th>ऐप में पक्के</th><th>कब से कब</th><th>ठेकेदार का प्रमाण</th></tr>
+${c.rows.map((r) => `<tr><td>${h(r.contractor.name)}${r.contractor.phone ? '<br><small>' + h(r.contractor.phone) + (r.contractor.code ? ' · ' + h(r.contractor.code) : '') + '</small>' : ''}</td><td><b>${r.days}</b></td><td>${r.confirmed}</td><td>${h(D.dateHi(r.first))} – ${h(D.dateHi(r.last))}</td><td>${r.cert ? `${r.cert.via === 'voice' ? 'बोलकर' : 'ऐप में'}: “${h(r.cert.said)}”<br><small>${r.cert.days} दिन · ${h(D.dateHi(String(r.cert.at).slice(0, 10)))}</small>` : (r.contractor.id ? 'अभी नहीं' : 'ऐप से नहीं जुड़े')}</td></tr>`).join('')}
+${c.earlierDays ? `<tr><td>पहले के काम (मज़दूर के बताए, बिना पुष्टि)</td><td><b>${c.earlierDays}</b></td><td>0</td><td colspan="2">ऐप से पहले के दिन</td></tr>` : ''}</table>
+<p><b>कुल: ${c.total} दिन</b> (ऐप में दर्ज ${c.appDays}, जिनमें ${c.confirmedDays} ठेकेदार ने पक्के किए${c.earlierDays ? `; पहले के ${c.earlierDays} दिन मज़दूर के बताए` : ''})। ${c.eligible ? '90 दिन पूरे।' : `90 दिन के लिए ${90 - c.total} दिन और चाहिए।`}</p>
+<p class="small">आधार: भवन एवं अन्य सन्निर्माण कर्मकार अधिनियम, 1996, धारा 12: 18 से 60 वर्ष का मज़दूर जिसने पिछले 12 महीनों में कम से कम 90 दिन निर्माण कार्य किया हो, कल्याण बोर्ड में पंजीकरण के योग्य है। आम तौर पर साथ में चाहिए: उम्र का प्रमाण, पहचान पत्र, पते का प्रमाण, फ़ोटो और ठेकेदार/नियोक्ता का 90 दिन का प्रमाण पत्र (राज्य के हिसाब से बदल सकता है)।</p>
+<p class="small">रिकॉर्ड कोड ${h(c.integrity.code)} (${c.integrity.ok ? 'कोई एंट्री चुपके से नहीं बदली गई' : 'चेतावनी: रिकॉर्ड बदला गया'})। दिहाड़ी डायरी का रिकॉर्ड; बोर्ड अपनी जाँच करता है।</p>
+<div class="signs">${c.rows.filter((r) => r.contractor.id).slice(0, 2).map((r) => `<div>${h(r.contractor.name)} ठेकेदार के हस्ताक्षर / मुहर</div>`).join('') || '<div>ठेकेदार / नियोक्ता के हस्ताक्षर</div>'}<div>मज़दूर के हस्ताक्षर / अंगूठा</div></div></div>
+<div class="row2" style="margin-top:12px"><button class="onb-next go" id="ctPdf">PDF बनाएँ · Download PDF</button></div>
+<div class="row2"><button class="onb-alt" id="ctShare">PDF शेयर करें · Share</button><button class="onb-alt" id="ctSay">सुनें · Listen</button><button class="onb-alt" id="ctPrint">प्रिंट</button></div><div class="pdfmsg" id="ctMsg"></div></main>`;
+    $('#ctBack').onclick = back;
+    $('#ctPrint').onclick = () => window.print();
+    $('#ctSay').onclick = () => speak(`पिछले 12 महीनों में ${c.total} दिन काम दर्ज है, जिनमें ${c.confirmedDays} दिन ठेकेदार ने पक्के किए। ${c.eligible ? 'आप लेबर कार्ड के लिए आवेदन कर सकते हैं।' : `${90 - c.total} दिन और चाहिए।`}`, null, `${c.total} work days in the last 12 months, ${c.confirmedDays} confirmed by contractors.`);
+    let file = null;
+    const make = async () => { const m = $('#ctMsg'); m.textContent = 'PDF बन रहा है…'; try { file = file || await letterPdf($('#letter'), fileName); m.textContent = `PDF तैयार: ${file.name}`; return file; } catch (e) { m.textContent = 'PDF नहीं बना (इंटरनेट?). प्रिंट से "Save as PDF" चुनिए।'; return null; } };
+    $('#ctPdf').onclick = async () => { const f = await make(); if (!f) return; const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); };
+    $('#ctShare').onclick = async () => { const f = await make(); if (!f) return; if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: 'काम का प्रमाण पत्र' }); } catch (e) { /* closed */ } } else $('#ctPdf').click(); };
+  }
+
   // ---------- disputes and payments on the worker's side ----------
   const claimText = (c) => (c ? [c.agreed != null ? `तय ${rs(c.agreed)}` : '', c.paid != null ? `मिला ${rs(c.paid)}` : ''].filter(Boolean).join(', ') : '');
   const amendText = (x) => { const s = x.data.set || {}, b = x.data.before || {}; const F = { agreed: 'तय', paid: 'मिला', advance: 'एडवांस' }; return Object.keys(s).map((f) => `${F[f] || f} ${rs(b[f])} → ${rs(s[f])}`).join(', ') + (x.data.reason ? ` (${x.data.reason.split(' · ')[0]})` : ''); };
@@ -2870,19 +3021,19 @@ ${pr && pr.status === 'pending' ? `<div class="dnote">आपका प्रस�
     const share = `दिहाड़ी डायरी में मेरा मज़दूर कोड: *${me.code}*\nठेकेदार अपने ऐप में "मज़दूर जोड़ें" में यह कोड डालें। — ${me.name}, ${me.phone}`;
     const card = (l) => { const a = acct(l.contractor.name); const asked = l.status === 'pending' && l.by === 'contractor';
   return `<div class="lcard ${asked ? 'ask-card' : ''}"><h3><span>${h(l.contractor.name)} ठेकेदार</span>${l.status === 'active' ? '<span class="pill verified">जुड़े ✓</span>' : asked ? '<span class="pill worker">आपको जोड़ना चाहते हैं</span>' : '<span class="pill worker">जवाब का इंतज़ार</span>'}</h3>
-<div class="small">${l.contractor.firm ? h(l.contractor.firm) + ' · ' : ''}रेट ${rs(l.rate)} रोज़${l.site ? ' · ' + h(l.site) : ''} · कोड ${h(l.contractor.code)}</div>
+<div class="small">${l.contractor.firm ? h(l.contractor.firm) + ' · ' : ''}रेट ${rs(l.rate)} रोज़${l.site ? ' · ' + h(l.site) : ''} · कोड ${h(l.contractor.code)}</div>${scoreLine(l.contractor.id)}
 ${l.status === 'active' && a ? `<div class="days"><b>${a.days}</b> दिन काम${a.confirmedDays ? `, <b>${a.confirmedDays}</b> की पुष्टि` : ''}${a.firstDay ? ` · ${h(D.dateHi(a.firstDay))} से` : ''}</div>` : ''}
 ${asked ? `<div class="row2"><button class="yesb" data-wacc="${l.id}">करार सुनें और हाँ बोलें</button><button class="nob" data-wdec="${l.id}">मना करें</button></div>` : ''}
 ${l.status === 'active' ? `<button class="kbtn" data-karar="${l.id}">करार देखें · Agreement ${l.terms ? '(' + CYC[l.terms.cycle] + ')' : ''}</button>` : ''}</div>`; };
     const isAsk = (l) => l.status === 'pending' && l.by === 'contractor';
-    el.innerHTML = `${v.links.filter(isAsk).map(card).join('')}<div class="mycode"><div><div class="k">आपका मज़दूर कोड · Your worker code</div><div class="midcode">${h(me.code)}</div></div>
+    setH(el, `${v.links.filter(isAsk).map(card).join('')}<div class="mycode"><div><div class="k">आपका मज़दूर कोड · Your worker code</div><div class="midcode">${h(me.code)}</div></div>
 <div class="small">ठेकेदार यह कोड डालकर आपको जोड़ सकते हैं, या आप उनका कोड नीचे डालिए। · A contractor can add you with this code, or you add theirs below.</div>
 <a class="onb-alt" href="https://wa.me/?text=${encodeURIComponent(share)}" target="_blank" rel="noopener">व्हाट्सऐप पर भेजें</a></div>
 ${v.links.filter((l) => !isAsk(l)).map(card).join('')}
 <div class="lcard addc"><h3><span>ठेकेदार जोड़ें · Add contractor</span></h3>
 <p class="small">ठेकेदार से उनका 6 अक्षर का कोड लीजिए। · Ask the contractor for their 6-character code.</p>
 <div class="vrow"><input class="code-input" id="codeIn" maxlength="10" autocomplete="off" autocapitalize="characters" placeholder="कोड या मोबाइल" value="${h(keep ? keep.code : '')}">${micBtn('codeMic', 'कोड या नंबर बोलें')}</div><div class="heardline"></div>
-<div id="codeOut"></div></div>`;
+<div id="codeOut"></div></div>`);
     el.querySelectorAll('[data-karar]').forEach((b) => (b.onclick = () => kararView(b.dataset.karar, () => worker('contractors'))));
     el.querySelectorAll('[data-wacc]').forEach((b) => (b.onclick = () => {
       const a = store.agreement(b.dataset.wacc, me.id);
@@ -2904,7 +3055,7 @@ ${v.links.filter((l) => !isAsk(l)).map(card).join('')}
       const f = store.lookupCode(code);
       if (f.error) { out.innerHTML = `<p class="onb-bad">${h(f.hi)}</p>`; shownFor = null; return; }
       const c = f.contractor; shownFor = code;
-      out.innerHTML = `<div class="found"><b>${h(c.name)} ठेकेदार</b>${c.firm ? ' · ' + h(c.firm) : ''}${c.area ? ' · ' + h(c.area) : ''}</div>${termsForm('wk', me.work)}
+      out.innerHTML = `<div class="found"><b>${h(c.name)} ठेकेदार</b>${c.firm ? ' · ' + h(c.firm) : ''}${c.area ? ' · ' + h(c.area) : ''}${scoreLine(c.id)}</div>${termsForm('wk', me.work)}
 <button class="onb-next go" id="linkGo" style="width:100%;margin-top:10px">करार सुनें और हाँ बोलें · Hear and agree</button><div id="linkMsg"></div>`;
       const terms = wireTerms('wk', me.work);
       // came by voice: keep going by voice
@@ -3041,6 +3192,7 @@ ${letter}
     tab = t;
     app.innerHTML = `${cover(me.name + ' ठेकेदार', (me.firm ? me.firm + ' · ' : '') + 'कोड ' + me.code, 'contractor', '<button class="chip" id="outBtn">लॉगआउट</button>')}
 <section class="stats"><div class="stat due-stat"><div class="k">मज़दूरों का बाकी (आपने माना)</div><div class="v" id="cOwed">₹0</div></div><div class="stat-side"><div class="stat"><div class="k">मज़दूर</div><div class="v" id="cW">0</div></div><div class="stat"><div class="k">पुष्टि बाकी</div><div class="v" id="cP">0</div></div></div></section>
+<div class="scorebar" id="cScore"></div>
 <nav class="tabs"><button class="tab" data-t="inbox">इनबॉक्स <span class="badge" id="iBadge" hidden></span></button><button class="tab" data-t="workers">मज़दूर</button><button class="tab" data-t="code">मेरा कोड</button></nav>
 <main class="panel active" id="cInbox"></main><main class="panel" id="cWorkers"></main><main class="panel" id="cCode"></main>`;
     $('#outBtn').onclick = logout;
@@ -3057,11 +3209,15 @@ ${letter}
     if (!me || me.role !== 'contractor' || !$('#cOwed')) return;
     const v = store.contractorView(me.id);
     $('#cOwed').textContent = rs(v.totalOwed); $('#cW').textContent = v.workers.length; $('#cP').textContent = v.inbox.length;
+    const sc = store.contractorScore(me.id), sb = $('#cScore');
+    sb.className = 'scorebar ' + scoreCls(sc);
+    sb.innerHTML = sc.score == null ? `<span>${h(sc.hi)}</span>` : `<span>निष्पक्षता स्कोर</span><b>${sc.score}/100</b><span>${h(sc.label.hi)}</span><button id="scoreWhy">क्यों? · Why</button>`;
+    const sw_ = $('#scoreWhy'); if (sw_) sw_.onclick = () => scoreSheet(me.id);
     const n = v.inbox.length + v.requests.length + v.reminders.length + v.proposals.length + v.payDisputes.length;
     $('#iBadge').hidden = !n; $('#iBadge').textContent = n;
     const open = document.activeElement && document.activeElement.closest && document.activeElement.closest('#cInbox') ? document.activeElement.id : null;
     const lateW = v.workers.filter((w) => w.overdue.amount);
-    $('#cInbox').innerHTML = (v.totalOverdue ? `<div class="late"><b>भुगतान की तारीख़ निकल चुकी: ${rs(v.totalOverdue)}</b> (${lateW.map((w) => `${h(w.worker.name)} ${rs(w.overdue.amount)}`).join(', ')})। करार के हिसाब से समय पर भुगतान कीजिए, नहीं तो मज़दूर शिकायत भेज सकते हैं। · Wages past the agreed pay date.</div>` : '') + (n ? '' : `<div class="empty"><b>सब हो गया।</b><br>जब कोई मज़दूर काम की एंट्री भेजेगा या जुड़ना चाहेगा, यहाँ दिखेगा।</div>`)
+    setH($('#cInbox'), (v.totalOverdue ? `<div class="late"><b>भुगतान की तारीख़ निकल चुकी: ${rs(v.totalOverdue)}</b> (${lateW.map((w) => `${h(w.worker.name)} ${rs(w.overdue.amount)}`).join(', ')})। करार के हिसाब से समय पर भुगतान कीजिए, नहीं तो मज़दूर शिकायत भेज सकते हैं। · Wages past the agreed pay date.</div>` : '') + (n ? '' : `<div class="empty"><b>सब हो गया।</b><br>जब कोई मज़दूर काम की एंट्री भेजेगा या जुड़ना चाहेगा, यहाँ दिखेगा।</div>`)
       + v.proposals.map((e) => `<div class="icard"><div><b>${h(e.worker)}</b> का प्रस्ताव · ${h(e.dateHi)}<br><span class="small">आपने कहा था: “${h(e.disputeReply || '')}”</span><br>मज़दूर कहते हैं: <b>${h(claimText(e.proposal.set))}</b></div><div class="row2"><button class="yesb" data-propyes="${e.id}" data-w="${e.workerId}">प्रस्ताव मानें</button><button class="nob" data-propno="${e.id}" data-w="${e.workerId}">नहीं</button></div></div>`).join('')
       + v.payDisputes.map((p) => `<div class="icard remind"><div><b>${h(p.worker.name)}</b> ने कहा: ${rs(p.amount)} का भुगतान (${h(p.atHi)}) नहीं मिला।</div><div class="row2"><a class="onb-alt" href="tel:${h(p.worker.phone)}">फ़ोन करें</a><button class="onb-alt" data-pdseen="${p.id}">देख लिया</button></div></div>`).join('')
       + v.reminders.map((r) => `<div class="icard remind"><div><b>${h(r.worker.name)} ने याद दिलाया</b><br>${rs(r.amount)} बाकी, ${r.days} दिन का${r.since ? `, ${h(D.dateHi(r.since))} से` : ''}।</div><div class="row2"><a class="onb-alt" href="tel:${h(r.worker.phone)}">फ़ोन करें</a><button class="onb-alt" data-seen="${r.id}">देख लिया</button></div></div>`).join('')
@@ -3069,7 +3225,7 @@ ${letter}
 <div class="row2"><button class="yesb" data-acc="${r.id}">करार सुनें, मंज़ूर करें</button><button class="nob" data-dec="${r.id}">मना करें</button></div></div>`).join('')
       + v.inbox.map((e) => `<div class="icard" data-e="${e.id}"><div><b>${h(e.worker)}</b> · ${h(e.dateHi)}${e.site ? ' · ' + h(e.site) : ''}${e.work ? ' · ' + h(e.work) : ''}<br>तय <b>${rs(e.agreed)}</b>, दिए <b>${rs((e.paid || 0) + (e.advance || 0))}</b>, बाकी <b class="red">${rs(e.due)}</b>${e.transcript ? `<div class="said">“${h(e.transcript)}”</div>` : ''}</div>
 <div class="row2"><button class="yesb" data-yes="${e.id}" data-w="${e.workerId}">हाँ, सही है</button><button class="nob" data-no="${e.id}" data-w="${e.workerId}">नहीं, गलत है</button><button class="micsm" data-mic="${e.id}" data-w="${e.workerId}" aria-label="बोलकर जवाब दें">${MIC}</button></div>
-<div class="why" hidden><input class="onb-input" placeholder="क्या गलत है? जैसे: 600 तय था" data-why="${e.id}"><button class="onb-alt" data-send="${e.id}" data-w="${e.workerId}">भेजें</button></div></div>`).join('');
+<div class="why" hidden><input class="onb-input" placeholder="क्या गलत है? जैसे: 600 तय था" data-why="${e.id}"><button class="onb-alt" data-send="${e.id}" data-w="${e.workerId}">भेजें</button></div></div>`).join(''));
     const box = $('#cInbox');
     box.querySelectorAll('[data-propyes]').forEach((b) => (b.onclick = () => { store.answerProposal(me.id, b.dataset.w, b.dataset.propyes, true); toast('विवाद सुलझ गया ✓'); speak('विवाद सुलझ गया।', null, 'Dispute settled.'); cRefresh(); }));
     box.querySelectorAll('[data-propno]').forEach((b) => (b.onclick = () => { store.answerProposal(me.id, b.dataset.w, b.dataset.propno, false); toast('प्रस्ताव नहीं माना'); cRefresh(); }));
@@ -3089,7 +3245,7 @@ ${letter}
     box.querySelectorAll('[data-mic]').forEach((b) => (b.onclick = () => listen((t) => { if (D.classifyReply(t)) answer(b.dataset.mic, b.dataset.w, t); else toast('"हाँ, सही है" या "नहीं" बोलिए'); }, (st) => b.classList.toggle('listening', st === 'on'))));
     if (open) { const el = document.getElementById(open); if (el) el.focus(); }
     const typingAdd = (document.activeElement && (['wCode', 'ckRate', 'ckSite'].includes(document.activeElement.id) || (document.activeElement.matches && document.activeElement.matches('[data-payin]')))) || document.querySelector('.sheetx') || ($('#wOut') && $('#wOut').querySelector('#ckRate'));
-    if (!typingAdd) $('#cWorkers').innerHTML = `<div class="lcard addc"><h3><span>मज़दूर जोड़ें · Add worker</span></h3>
+    if (!typingAdd) setH($('#cWorkers'), `<div class="lcard addc"><h3><span>मज़दूर जोड़ें · Add worker</span></h3>
 <p class="small">मज़दूर से उसका 6 अक्षर का मज़दूर कोड लीजिए। · Ask the worker for their code.</p>
 <div class="vrow"><input class="code-input" id="wCode" maxlength="10" autocomplete="off" autocapitalize="characters" placeholder="कोड या मोबाइल">${micBtn('wCodeMic', 'कोड बोलें')}</div><div class="heardline"></div><div id="wOut"></div></div>`
       + v.sent.map((l) => `<div class="lcard"><h3><span>${h(l.worker.name)}</span><span class="pill worker">जवाब का इंतज़ार</span></h3><div class="small">रेट ${rs(l.rate)} रोज़${l.site ? ' · ' + h(l.site) : ''} · कोड ${h(l.worker.code)}</div></div>`).join('')
@@ -3097,18 +3253,21 @@ ${letter}
 <div class="days"><b>${w.days}</b> दिन काम${w.confirmedDays ? `, <b>${w.confirmedDays}</b> की आपने पुष्टि की` : ''}${w.firstDay ? ` · ${h(D.dateHi(w.firstDay))} से` : ''}</div>
 <div class="small">रेट ${rs(w.link.rate)} रोज़${w.link.terms ? ' · ' + CYC[w.link.terms.cycle] : ''}${w.link.site ? ' · ' + h(w.link.site) : ''} · <a href="tel:${h(w.worker.phone)}">${h(w.worker.phone)}</a>${w.pending ? ` · ${w.pending} पुष्टि बाकी` : ''}${w.disputed ? ` · ${w.disputed} विवाद` : ''}</div>
 <div class="paybox"><div class="vrow"><input class="onb-input" inputmode="numeric" placeholder="₹ दिए · paid" data-payin="${w.worker.id}"><button type="button" class="micsm" data-paymicc="${w.worker.id}" aria-label="रकम बोलें">${MIC}</button><button class="yesb" data-paygo="${w.worker.id}">भुगतान दर्ज</button></div>${w.payments.length ? `<div class="payhist">${w.payments.slice(0, 4).map((p) => `${rs(p.amount)} · ${h(p.atHi)} · ${p.status === 'confirmed' ? 'मज़दूर ने माना ✓' : p.status === 'disputed' ? 'मज़दूर ने कहा नहीं मिला' : 'मज़दूर की पुष्टि बाकी'}`).join('<br>')}</div>` : ''}</div>
-${w.overdue.amount ? `<div class="late">भुगतान की तारीख़ निकल चुकी: <b>${rs(w.overdue.amount)}</b>, ${w.overdue.days} दिन से (${h(w.overdue.sinceHi)})</div>` : ''}<button class="kbtn" data-karar="${w.link.id}">करार देखें · Agreement</button>
+${w.overdue.amount ? `<div class="late">भुगतान की तारीख़ निकल चुकी: <b>${rs(w.overdue.amount)}</b>, ${w.overdue.days} दिन से (${h(w.overdue.sinceHi)})</div>` : ''}<button class="kbtn" data-karar="${w.link.id}">करार देखें · Agreement</button> <button class="kbtn" data-certify="${w.worker.id}" data-n="${h(w.worker.name)}" data-d="${w.days}">दिन प्रमाणित करें · Certify days</button>
 ${w.entries.slice(0, 8).map((e) => `<div class="entry"><span><b>${h(e.dateHi)}</b>${e.site ? ', ' + h(e.site) : ''}</span>${stampFor(e)}<span class="sub2">तय ${rs(e.agreed)}, दिए ${rs((e.paid || 0) + (e.advance || 0))}, बाकी ${rs(e.due)}</span></div>`).join('')}</div>`).join('')
-      : `<div class="empty"><b>अभी कोई मज़दूर नहीं जुड़ा।</b><br>ऊपर मज़दूर का कोड डालिए, या "मेरा कोड" से अपना कोड मज़दूरों को दीजिए।</div>`);
+      : `<div class="empty"><b>अभी कोई मज़दूर नहीं जुड़ा।</b><br>ऊपर मज़दूर का कोड डालिए, या "मेरा कोड" से अपना कोड मज़दूरों को दीजिए।</div>`));
     if (!typingAdd) addWorker();
     $('#cWorkers').querySelectorAll('[data-karar]').forEach((b) => (b.onclick = () => kararView(b.dataset.karar, () => contractor('workers'))));
+    $('#cWorkers').querySelectorAll('[data-certify]').forEach((b) => (b.onclick = () => signSheet({ who: 'contractor', title: `${b.dataset.n} के काम के दिन प्रमाणित करें`,
+      text: { hi: `मैं, ${me.name} ठेकेदार, प्रमाणित करता हूँ कि ${b.dataset.n} ने पिछले 12 महीनों में मेरे साथ ${b.dataset.d} दिन निर्माण का काम किया। सही हो तो बोलिए: हाँ, प्रमाणित करता हूँ।`, en: `I, contractor ${me.name}, certify that ${b.dataset.n} did ${b.dataset.d} days of construction work with me in the last 12 months. Say "yes" to certify.` },
+      onSign: (sign) => { const r = store.certifyDays(me.id, b.dataset.certify, sign); toast(r.hi || ''); speak(r.hi || '', null, r.en); cRefresh(); } })));
     $('#cWorkers').querySelectorAll('[data-paymicc]').forEach((b) => voiceInto(b, $('#cWorkers').querySelector(`[data-payin="${b.dataset.paymicc}"]`), 'num'));
     $('#cWorkers').querySelectorAll('[data-paygo]').forEach((b) => (b.onclick = () => { const inp = $('#cWorkers').querySelector(`[data-payin="${b.dataset.paygo}"]`); const r = store.recordPayment(me.id, b.dataset.paygo, inp.value, { said: lastHeard || null, via: Date.now() - lastVoiceFill < 30000 ? 'voice' : 'tap' }); toast(r.hi || ''); speak(r.hi || '', null, r.en); if (r.ok) { inp.value = ''; cRefresh(); } }));
     const share = `दिहाड़ी डायरी में मेरा ठेकेदार कोड: *${me.code}*\nऐप में "ठेकेदार जोड़ें" में यह कोड डालिए। — ${me.name}${me.firm ? ', ' + me.firm : ''}`;
-    $('#cCode').innerHTML = `<div class="codebox"><div class="en">आपका ठेकेदार कोड · Your contractor code</div><div class="bigcode" aria-label="${me.code.split('').join(' ')}">${me.code}</div>
+    setH($('#cCode'), `<div class="codebox"><div class="en">आपका ठेकेदार कोड · Your contractor code</div><div class="bigcode" aria-label="${me.code.split('').join(' ')}">${me.code}</div>
 <p>मज़दूर ऐप में <b>"ठेकेदार जोड़ें"</b> में यह कोड डालेंगे और रेट लिखेंगे। आपके "हाँ" दबाने पर वो जुड़ जाएँगे।</p><p class="en">Workers enter this code and their rate; they are linked when you accept.</p>
 <a class="onb-next go" href="https://wa.me/?text=${encodeURIComponent(share)}" target="_blank" rel="noopener">व्हाट्सऐप पर कोड भेजें · Share code</a>
-<button class="onb-alt" id="sayCode">कोड बोलकर सुनाएँ · Read it aloud</button></div>`;
+<button class="onb-alt" id="sayCode">कोड बोलकर सुनाएँ · Read it aloud</button></div>`);
     $('#sayCode').onclick = () => speak('मेरा कोड है: ' + me.code.split('').join(', '), null, 'My code is: ' + me.code.split('').join(', '));
   }
 
