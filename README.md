@@ -66,8 +66,17 @@ When the contractor says "नहीं, 500 दिए थे", the app reads his
 
 ## System check
 
-Tap **System check** on the login screen or the two-phone screen. It runs 89 tests on the real code, on a scratch copy of the data:
-off-script Hindi and English sentences, contractor replies, spoken codes and numbers, end-to-end flows (agreement, entry, confirmation, dispute settlement, payments, fairness score, work certificate, complaint letter, check-in and check-out, ID photo), two-phone sync and merge, and tamper detection. It also checks the device: speech recognition, a Hindi voice, storage and network.
+Tap **System check** on the login screen or the two-phone screen. It runs 97 tests on the real code, on a scratch copy of the data:
+off-script Hindi and English sentences, contractor replies, spoken codes and numbers, end-to-end flows (agreement, entry, confirmation, dispute settlement, payments, fairness score, work certificate, complaint letter, check-in and check-out, ID photo), harder off-script answers (no amount yet, "cancel", misheard amounts, denials that start with yes), broken or full phone storage, two-phone sync and merge, and tamper detection. It also checks the device: speech recognition, a Hindi voice, storage and network.
+
+## How it was tested
+
+Besides the in-app System check, every release goes through:
+- **90 off-script sentences** (Hindi digits and number words such as सवा, पौने, साढ़े, डेढ़; Hinglish; English; ₹1,200, Rs.700, 700/-) with expected amounts and intents, plus 30 contractor replies ("not correct" and "वो आया ही नहीं" must count as disagreement; "हाँ, कोई दिक्कत नहीं" as yes).
+- **Multi-turn conversations**: a note with no amount, corrections, cancelling, nonsense in the middle, a misheard 70 for 700.
+- **Two new users from sign-up to complaint letter**: sign-up, code lookup, voice-signed agreement, check-in, entry, confirmation, payment, balance, letter (14 checks).
+- **A screen sweep at 320, 360, 390, 768 and 1366 px** of every tab and sheet: no overflow, no "undefined" text, no console errors, touch targets of 44 px.
+- **Abuse and failure**: script tags in names and sites (nothing runs), 5 wrong PINs (30 s lock), corrupted or wrong-shaped saved data (opens, keeps a backup), phone storage full (warns, keeps the data in memory), double taps, very long names, an unclosed check-in from an earlier day; about 60 messy inputs through both workers with 0 crashes.
 
 ## Try it
 

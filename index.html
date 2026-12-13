@@ -603,7 +603,23 @@ html.can-install .instbtn { display: inline-flex !important; }
 .photobox { display: grid; justify-items: center; gap: 10px; text-align: center; }
 .reqhead { display: flex; gap: 10px; align-items: center; }
 .kphoto { float: right; width: 58px; height: 58px; border-radius: 6px; object-fit: cover; margin-left: 6px; border: 1px solid var(--line); }
+.askcard { margin: 10px 14px 0; padding: 10px 12px; border: 1px solid #f0c36d; background: #fff8e6; border-radius: 12px; display: grid; gap: 8px; }
+.askcard > b { font-size: 14px; color: var(--marigold-dk); }
+.askcard .paycard { margin: 0; }
+.savewarn { position: sticky; top: 0; z-index: 50; background: #b3261e; color: #fff; padding: 8px 14px; font-size: 14px; font-weight: 600; }
+.top .brand { min-width: 0; flex: 1; } .top .brand > div:last-child { min-width: 0; }
+.top .title { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.top .sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wname { display: inline-flex; gap: 8px; align-items: center; }
+
+/* QA r10: touch targets and narrow screens */
+.telchip { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 10px; margin: 2px 0; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--cover); text-decoration: none; font-weight: 600; white-space: nowrap; }
+#scoreWhy, .scorebar button { min-height: 44px; }
+.tabs { overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { flex: none; white-space: nowrap; min-height: 46px; }
+@media (max-width: 400px) { .tabs { gap: 14px; padding: 0 12px; } .tab { font-size: 15px; gap: 4px; } .tab svg { width: 16px; height: 16px; } }
+@media (max-width: 350px) { .tabs { gap: 4px; padding: 0 6px; } .tab { font-size: 14px; flex: 1 0 auto; justify-content: center; min-width: 48px; } .tab svg { display: none; } }
 </style>
 </head>
 <body>
@@ -709,6 +725,7 @@ function enRewrite(text) {
   t = t.replace(/\bchange\s+(\d+)\s+(?:to|into|with)\s+(\d+)/gi, ' $1 nahi $2 ').replace(/\bnot\s+(\d+)\s*,?\s*(?:but\s+)?(?:it\s+(?:is|was)\s+)?(\d+)/gi, ' $1 nahi $2 ');
   t = t.replace(/\b(?:did\s*n[o']?t|didn't|has\s*n[o']?t|hasn't|have\s*n[o']?t|haven't|was\s*n[o']?t|wasn't|not)\s+(?:been\s+)?(?:paid|pay|give|given|received|get|got)\b(?:\s+(?:me|us|my\s+money|the\s+money|anything))?/gi, ' paise nahi mile ');
   t = t.replace(/\bno\s+(?:payment|money)\b/gi, ' paise nahi mile ');
+  t = t.replace(/\b(?:gave|paid|give|got|received)\s+(?:me\s+)?(?:nothing|zero|no\s+money|not\s+a\s+(?:single\s+)?(?:rupee|paisa))\b/gi, ' kuch nahi mila ');
   t = t.replace(/\b(?:holiday|day\s+off|no\s+work|did\s*n[o']?t\s+work|didn't\s+work|on\s+leave|leave\s+today|was\s+off)\b/gi, ' chhutti ');
   t = t.replace(/\b(?:nothing|zero|not\s+a\s+single\s+rupee)\b/gi, ' kuch nahi ');
   t = t.replace(new RegExp(`\\b(?:worked|work|working|was)\\s+(?:with|for|under)\\s+${NAME}(?:\\s+(?:contractor|thekedar|ji|bhai|sir))?`, 'gi'), (m, n) => nm(n, ` ${n} ke saath kaam kiya `) || m);
@@ -716,6 +733,7 @@ function enRewrite(text) {
   t = t.replace(new RegExp(`\\b(?:with|from|under)\\s+${NAME}\\b(?!\\s+(?:site|sector))`, 'gi'), (m, n) => nm(n, ` ${n} ke saath `) || m);
   t = t.replace(new RegExp(`\\b(?:contractor|thekedar)\\s+${NAME}\\b`, 'gi'), (m, n) => nm(n, ` ${n} thekedar `) || m);
   t = t.replace(new RegExp(`\\b${NAME}\\s+(?:paid|gave|has\\s+paid|has\\s+given|gave\\s+me|paid\\s+me)(?:\\s+me)?\\s+(?:rs\\.?\\s*|rupees\\s*|₹\\s*)?(\\d+)`, 'gi'), (m, n, a) => nm(n, ` ${n} ne ${a} diye `) || m);
+  t = t.replace(/\b(?:i\s+)?(?:worked|did\s+(?:some\s+)?work|went\s+to\s+work)\b/gi, ' kaam kiya ');
   t = t.replace(/\b(?:advance)\b/gi, ' advance ');
   t = t.replace(/\b(?:agreed|fixed|decided|promised|wage|wages|daily\s+rate|per\s+day|a\s+day)\b/gi, ' tay ');
   t = t.replace(/\b(?:got|received|recieved|receive|given|was\s+paid|paid\s+me|i\s+got)\b/gi, ' mila ');
@@ -745,9 +763,9 @@ const V = {
   agreed: ['tay', 'tai', 'tey', 'te', 'tha', 'fix', 'fiks', 'rate', 'ret', 'roj', 'roz', 'rozana', 'rojana', 'dihadi', 'dihari', 'mazduri', 'majduri', 'bola', 'bata'],
   agreedStrong: ['tay', 'tai', 'tey', 'fix', 'fiks', 'rate', 'ret', 'roj', 'roz', 'rozana', 'rojana', 'dihadi', 'dihari'],
   paid: ['mila', 'mile', 'mili', 'diya', 'diye', 'die', 'di', 'paid', 'pay', 'payment', 'milgaya', 'milgae', 'mil'],
-  advance: ['advance', 'advans', 'edvans', 'adhvans', 'udhar', 'udhaar'],
+  advance: ['advance', 'advans', 'edvans', 'edavans', 'adavans', 'adhvans', 'udhar', 'udhaar'],
   yes: ['han', 'ha', 'haan', 'hn', 'ji', 'haji', 'sahi', 'shi', 'thik', 'thek', 'yes', 'ok', 'okay', 'oke', 'bilkul', 'hanji', 'sai', 'theek', 'sahamat', 'sahmat', 'manzur', 'manjur', 'agree', 'agri', 'razi', 'raji', 'corect', 'right', 'confirm', 'sure', 'yeah', 'yep'],
-  no: ['nahi', 'nai', 'nahin', 'na', 'no', 'galat', 'galt', 'mat'],
+  no: ['nahi', 'nai', 'nahin', 'nhi', 'na', 'no', 'galat', 'galt', 'ghalat', 'mat', 'not', 'wrong', 'incorrect', 'nope'],
   site: ['site', 'sait', 'saite', 'saeet', 'sayt', 'project'],
   vali: ['vali', 'vala', 'vale', 'valli', 'wali', 'wala', 'wale'],
   sector: ['sector', 'sektar', 'sekter', 'sektor', 'sectar'],
@@ -777,11 +795,13 @@ const UNITS = {
 const HUNDRED = ['sau', 'so'];
 // "saadhe": half more than the next number (saadhe chhe sau = 650)
 const SADHE = ['sade', 'sadhe', 'sarhe', 'sare'];
+// sava = a quarter more (sava saat sau = 725), paune = a quarter less (paune aath sau = 775)
+const QUARTER = { sava: 0.25, swa: 0.25, sawa: 0.25, paune: -0.25, pone: -0.25, paone: -0.25 };
 const HOURS = ['ghante', 'ghanta', 'ghante', 'gante', 'ganta', 'hour', 'hours', 'hr', 'hrs', 'baje'];
 const THOUSAND = ['hazar', 'hajar', 'hazaar', 'hajaar', 'thousand'];
 
 function isNumWord(tok) {
-  return SADHE.includes(tok.n) || /^\d+$/.test(tok.n) || (tok.n in UNITS && UNITS[tok.n] !== null) || HUNDRED.includes(tok.n) || THOUSAND.includes(tok.n);
+  return SADHE.includes(tok.n) || tok.n in QUARTER || /^\d+$/.test(tok.n) || (tok.n in UNITS && UNITS[tok.n] !== null) || HUNDRED.includes(tok.n) || THOUSAND.includes(tok.n);
 }
 
 // find number spans: [{start, end, value}]
@@ -800,18 +820,18 @@ function findNumbers(toks) {
     let total = 0, cur = 0, j = i, any = false, half = 0;
     while (j < toks.length && isNumWord(toks[j])) {
       const n = toks[j].n;
-      if (SADHE.includes(n)) {
+      if (SADHE.includes(n) || n in QUARTER) {
         const nx = toks[j + 1];
-        if (!nx || SADHE.includes(nx.n) || !(nx.n in UNITS || /^\d+$/.test(nx.n))) break;
+        if (!nx || SADHE.includes(nx.n) || nx.n in QUARTER || !((nx.n in UNITS && UNITS[nx.n] !== null) || /^\d+$/.test(nx.n) || HUNDRED.includes(nx.n) || THOUSAND.includes(nx.n))) break;
         if (any && cur) break; // "... 700 saadhe" : starts a new number
-        half = 0.5; j++; continue;
+        half = SADHE.includes(n) ? 0.5 : QUARTER[n]; j++; continue;
       }
       if (/^\d+$/.test(n)) {
         // a second plain number right after a complete number starts a new span
         if (any && (cur || total) && !(HUNDRED.includes(toks[j + 1]?.n) || THOUSAND.includes(toks[j + 1]?.n))) break;
         cur += parseInt(n, 10) + half; half = 0;
-      } else if (HUNDRED.includes(n)) { cur = (cur || 1) * 100; }
-      else if (THOUSAND.includes(n)) { total += (cur || 1) * 1000; cur = 0; }
+      } else if (HUNDRED.includes(n)) { cur = (cur || 1 + half) * 100; half = 0; }
+      else if (THOUSAND.includes(n)) { total += (cur || 1 + half) * 1000; cur = 0; half = 0; }
       else {
         if (any && cur && !HUNDRED.includes(toks[j + 1]?.n) && cur % 100 !== 0 && cur >= 10) break;
         cur += UNITS[n] + half; half = 0;
@@ -899,9 +919,16 @@ function findContractor(toks) {
       if (['ji', 'bhai', 'bhaiya', 'saheb', 'sahab'].includes(toks[k - 1].n) && usable(toks[k - 2])) return toks[k - 2].orig;
     }
   }
+  // "<Name> se 1000 advance liya": the one who lent is the contractor
+  for (let k = 1; k < toks.length; k++) {
+    if (toks[k].n === 'se' && usable(toks[k - 1]) && toks.slice(k + 1).some((t) => isIn(t, V.advance))) return toks[k - 1].orig;
+  }
   // "<Name> ne 400 diye": the one who paid is the contractor
   for (let k = 1; k < toks.length; k++) {
-    if (toks[k].n === 'ne' && usable(toks[k - 1]) && toks.slice(k + 1).some((t) => isIn(t, V.paid) || isNumWord(t))) return toks[k - 1].orig;
+    if (toks[k].n === 'ne' && toks.slice(k + 1).some((t) => isIn(t, V.paid) || isNumWord(t))) {
+      if (usable(toks[k - 1])) return toks[k - 1].orig;
+      if (k > 1 && ['ji', 'bhai', 'bhaiya', 'saheb', 'sahab', 'seth', 'thekedar', 'thekadar'].includes(toks[k - 1].n) && usable(toks[k - 2])) return toks[k - 2].orig;
+    }
   }
   return null;
 }
@@ -969,6 +996,8 @@ function detectIntent(text) {
   if (spans.length) return { intent: 'log_work', toks, spans };
   if (findContractor(toks) && (findWork(toks) || hasAny(toks, ['kiya', 'kia', 'kam', 'kaam', 'kari', 'kiye', 'ki']))) return { intent: 'log_work', toks, spans };
   if (has(['cht', 'chth', 'chti', 'hldy', 'chuti', 'bmr', 'sck']) && !spans.length || (seq(['km', 'kam'], NO, 1) && !has(MONEY))) return { intent: 'no_work', toks };
+  // "aaj kaam kiya" / "aaj shuttering kiya" with no amount yet: start the note and ask for the rest
+  if (!toks.some((t) => V.no.includes(t.n)) && (findWork(toks) || (hasAny(toks, ['kam', 'kaam']) && hasAny(toks, ['kiya', 'kia', 'kari', 'kiye', 'karke', 'kar']))) && toks.length <= 10) return { intent: 'log_work', toks, spans };
   if (toks.length <= 5 && hasAny(toks, V.yes) && !hasAny(toks, V.no)) return { intent: 'yes', toks };
   if (toks.length <= 5 && hasAny(toks, V.no)) return { intent: 'no', toks };
   if (has(['md', 'mdd', 'hlp', 'ks', 'ky', 'kya']) && toks.length <= 6) return { intent: 'help', toks };
@@ -1364,6 +1393,11 @@ function continueDraft(w) {
     w.state = { mode: 'ask_field', field: 'agreed_check', draft: d };
     return R(`${d.agreed} या ${d.agreed * 10}? सही रकम बोलिए।`, `${d.agreed} or ${d.agreed * 10}? Say the right amount.`, { act: 'ask', buttons: [String(d.agreed), String(d.agreed * 10)] });
   }
+  // paid under 100 against a full day's rate is often a misheard "sau" too (70 vs 700): ask once
+  if (d.agreed >= 400 && d.paid > 0 && d.paid < 100 && d.paid * 10 <= d.agreed && !d.paidLowChecked) {
+    w.state = { mode: 'ask_field', field: 'paid_check', draft: d };
+    return R(`${d.paid} मिले या ${d.paid * 10}? सही रकम बोलिए।`, `Paid ${d.paid} or ${d.paid * 10}? Say the right amount.`, { act: 'ask', buttons: [String(d.paid), String(d.paid * 10)] });
+  }
   const miss = nextMissing(d);
   if (miss) {
     w.state = { mode: 'ask_field', field: miss, draft: d };
@@ -1392,13 +1426,18 @@ function handle(w, text, opts = {}) {
   L.ensure(w);
 
   // A new question or a complete new note leaves any pending question behind.
-  const SWITCH = ['query_balance', 'query_days', 'dispute', 'delete_last', 'help'];
+  const SWITCH = ['query_balance', 'query_days', 'dispute', 'delete_last'];
   if ((st.mode === 'ask_field' || st.mode === 'confirm') && SWITCH.includes(it.intent)) { w.state = { mode: 'idle' }; return handle(w, raw, opts); }
   if (st.mode === 'ask_field' && it.intent === 'log_work') {
     const p = P.parseWork(raw);
     if (p.contractor && p.agreed != null) return startDraft(w, raw, p, opts);
   }
 
+  // "rehne do" / "cancel" drops the open note, whatever was being asked
+  if ((st.mode === 'ask_field' || st.mode === 'confirm') && /(रहने\s*दो|रहने\s*दीजिए|छोड़ो|छोड़\s*दो|छोडो|कैंसल|मत\s*लिखो|नहीं\s*लिखना|rehne\s*do|rahne\s*do|chhodo|chodo|chhod\s*do|cancel|never\s*mind|don'?t\s*save|forget\s*it)/i.test(raw)) {
+    w.state = { mode: 'idle' };
+    return R('ठीक है, यह एंट्री नहीं लिखी। जब चाहें फिर से बोलिए।', 'Okay, that note was not saved. Say it again whenever you like.', { act: 'cancelled' });
+  }
   // --- modes that expect a specific answer ---
   if (st.mode === 'ask_field') {
     const d = st.draft;
@@ -1411,7 +1450,7 @@ function handle(w, text, opts = {}) {
     const nums = P.findNumbers(it.toks);
     if (nums.length) {
       if (st.field === 'agreed_check') { d.agreed = nums[0].value; d.agreedChecked = true; }
-      else if (st.field === 'paid_check') { d.paid = nums[0].value; d.paidChecked = true; }
+      else if (st.field === 'paid_check') { d.paid = nums[0].value; d.paidChecked = true; d.paidLowChecked = true; }
       else d[st.field] = nums[0].value;
       if (st.field === 'paid' && nums[1]) d.advance = null;
       w.state.draft = d;
@@ -1419,7 +1458,7 @@ function handle(w, text, opts = {}) {
     }
     if (st.field === 'paid' && (it.intent === 'no' || /कुछ नहीं|kuch nahi|^\s*(0+|zero|शून्य|शुन्य|ज़ीरो|जीरो)\s*(मिला|मिले|रुपये|रुपए)?\s*$/i.test(raw))) { d.paid = 0; return continueDraft(w); }
     if (st.field === 'agreed_check' && it.intent === 'yes') { d.agreedChecked = true; return continueDraft(w); }
-    if (st.field === 'paid_check' && it.intent === 'yes') { d.paidChecked = true; return continueDraft(w); }
+    if (st.field === 'paid_check' && it.intent === 'yes') { d.paidChecked = true; d.paidLowChecked = true; return continueDraft(w); }
     if (it.intent !== 'log_work') return ASK[st.field] || HELP;
   }
 
@@ -1427,7 +1466,7 @@ function handle(w, text, opts = {}) {
     const d = st.draft;
     if (it.intent === 'yes') {
       const entry = { id: id(), ...d, due: undefined, status: 'worker', createdAt: new Date().toISOString(), transcript: d.transcript, audio: d.audio || null };
-      delete entry.due; delete entry.agreedChecked; delete entry.paidChecked;
+      delete entry.due; delete entry.agreedChecked; delete entry.paidChecked; delete entry.paidLowChecked;
       if (!entry.location) delete entry.location;
       w.entries.push(entry);
       delete entry.rateFromLink;
@@ -1459,6 +1498,7 @@ function handle(w, text, opts = {}) {
       return continueDraft(w);
     }
     if (it.intent === 'no') return R('क्या बदलना है? जैसे बोलिए: "सात सौ नहीं, छह सौ"।', 'What should change? For example: "not seven hundred, six hundred".');
+    if (it.intent === 'unknown' || it.intent === 'help') { const rb = readback(d); return { ...rb, hi: 'समझ नहीं आया। ' + rb.hi + ' "हाँ" बोलिए, बदलना हो तो सही रकम, या "रहने दो"।', en: 'I did not get that. ' + rb.en + ' Say "yes", the right amount, or "cancel".' }; }
   }
 
   if (st.mode === 'offer_send') {
@@ -1530,9 +1570,21 @@ function handle(w, text, opts = {}) {
       return R(`${dateHi(e.date)} की ${e.contractor} वाली एंट्री हटाऊँ?`, `Delete the ${dateEn(e.date)} entry for ${e.contractor}?`, { buttons: ['हाँ', 'नहीं'] });
     }
     case 'no_work': return R('ठीक है, आज काम नहीं हुआ। कोई एंट्री नहीं बनाई। कल काम हो तो शाम को बोल दीजिए।', 'Okay, no work today, so no entry. Tell me tomorrow evening if you work.', { act: 'no_work' });
-    case 'yes': case 'no': return R('ठीक है।', 'Okay.');
-    default: return HELP;
+    case 'yes': case 'no': return R('ठीक है। आज का काम लिखना हो तो बोलिए, जैसे: "आज 300 मिले"।', 'Okay. To note today\'s work, say for example: "got 300 today".');
+    default: {
+      // just a contractor's name: start a note for him and ask the rest
+      const c = toksName(w, it.toks);
+      if (c) return startDraft(w, raw, { ...P.parseWork(raw), contractor: c }, opts);
+      return HELP;
+    }
   }
+}
+
+function toksName(w, toks) {
+  if (!toks.length || toks.length > 3) return null;
+  const known = (w.links || []).map((l) => l.name).concat(knownContractors(w));
+  for (const t of toks) { const k = known.find((n) => sameName(n, t.orig)); if (k) return k; }
+  return null;
 }
 
 function startDraft(w, raw, p, opts) {
@@ -1568,6 +1620,10 @@ function classifyReply(text) {
   // "pure paise de diye the": the contractor says he already paid in full
   const n = it.toks.map((t) => t.n);
   if (n.some((x) => ['pure', 'pura', 'puri', 'sab', 'sare'].includes(x)) && n.some((x) => ['paise', 'pese', 'paisa', 'payment', 'pement', 'die', 'diye', 'diya'].includes(x))) return 'disputed';
+  // any denial outweighs a polite "yes": "not correct", "wrong", "वो आया ही नहीं" are disagreements
+  const low = String(text || '').toLowerCase();
+  if (/(कोई\s*(दिक्कत|बात|समस्या|गड़बड़)\s*नहीं|(गलत|ग़लत)\s*नहीं|koi\s*(dikkat|baat|problem|gadbad)\s*nahi|galat\s*nahi|no\s*problem|not\s*wrong|nothing\s*wrong)/i.test(low)) return 'verified';
+  if (/(\bnot\b|\bwrong\b|\bfalse\b|\blie\b|\bnever\b|didn'?t|did\s+not|wasn'?t|was\s+not|incorrect|गलत|ग़लत|झूठ|बकवास|नहीं|नही|नई|\bnahi\b|\bnahin\b|\bnhi\b|\bgalat\b|\bjhooth?\b|\bjhoot\b|\bbakwas\b)/i.test(low)) return 'disputed';
   if (it.intent === 'yes') return 'verified';
   if (it.intent === 'no' || it.intent === 'correct') return 'disputed';
   // "नहीं, 600 तय था": a no followed by the contractor's own numbers
@@ -1699,8 +1755,21 @@ window.__dihadi.voice = { spokenCode, spokenDigits, bestGuess };
     const uid = (p) => p + now().toString(36) + Math.floor(rand() * 1e6).toString(36);
 
     let db;
-    const load = () => { try { db = JSON.parse(storage.getItem(KEY)); } catch (e) { db = null; } if (!db || db.v !== 3) { db = seed(); save(); } if (!db.payments) db.payments = []; if (!db.certs) db.certs = []; if (!db.shifts) db.shifts = []; return db; };
-    const save = () => { try { storage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* storage full or blocked */ } markDirty(); };
+    // A save that fails (phone storage full or blocked) must not be lost silently: the copy in memory is kept
+    // and used until a save works again, and the screen says so.
+    let saveFailed = false;
+    const validDb = (d) => d && d.v === 3 && d.users && typeof d.users === 'object' && !Array.isArray(d.users) && Array.isArray(d.links) && d.diaries && typeof d.diaries === 'object' && Object.values(d.diaries).every((w) => w && Array.isArray(w.entries));
+    const load = () => {
+      if (saveFailed && db) return db;
+      let raw = null; try { raw = storage.getItem(KEY); db = JSON.parse(raw); } catch (e) { db = null; }
+      if (!validDb(db)) {
+        if (raw) { try { storage.setItem(KEY + '-broken', raw); } catch (e) { /* no room for a backup */ } }
+        db = seed(); save();
+      }
+      if (!Array.isArray(db.payments)) db.payments = []; if (!Array.isArray(db.certs)) db.certs = []; if (!Array.isArray(db.shifts)) db.shifts = []; if (!Array.isArray(db.reminders)) db.reminders = [];
+      return db;
+    };
+    const save = () => { try { storage.setItem(KEY, JSON.stringify(db)); saveFailed = false; } catch (e) { saveFailed = true; } markDirty(); return !saveFailed; };
     const fresh = () => load(); // read again: the other phone may have written
 
     // ---------- cloud sync (optional) ----------
@@ -2385,7 +2454,7 @@ window.__dihadi.voice = { spokenCode, spokenDigits, bestGuess };
     }
     const isIdle = (workerId) => { fresh(); const w = db.diaries[workerId]; return !w || !w.state || w.state.mode === 'idle'; };
     function seePayDispute(contractorId, id) { fresh(); const p = db.payments.find((x) => x.id === id && x.contractorId === contractorId); if (p) { p.seenAt = iso(); save(); } return { ok: !!p }; }
-    return { user: (id) => { fresh(); return view(user(id)); }, shiftToday, shiftStart, shiftEnd, crew, setPhoto, isIdle, contractorScore, workCertificate, certifyDays, resolveDispute, answerProposal, recordPayment, answerPayment, seePayDispute, syncStatus, setSync, testSync, onSync: (f) => sync.listeners.push(f), syncNow: tick, merge3, agreement, previewAgreement, minWageCheck, payBy, overdueOf, MINWAGE, CYCLE, signup, login, resetPin, lookupCode, requestLink, answerLink, contractorRequest, workerAnswerLink, diary, say, takeNotifications, workerView, contractorView, respond, remind, seeReminder, complaint, reset, cleanPhone, cleanCode, DEMO, KEY };
+    return { saveProblem: () => saveFailed, user: (id) => { fresh(); return view(user(id)); }, shiftToday, shiftStart, shiftEnd, crew, setPhoto, isIdle, contractorScore, workCertificate, certifyDays, resolveDispute, answerProposal, recordPayment, answerPayment, seePayDispute, syncStatus, setSync, testSync, onSync: (f) => sync.listeners.push(f), syncNow: tick, merge3, agreement, previewAgreement, minWageCheck, payBy, overdueOf, MINWAGE, CYCLE, signup, login, resetPin, lookupCode, requestLink, answerLink, contractorRequest, workerAnswerLink, diary, say, takeNotifications, workerView, contractorView, respond, remind, seeReminder, complaint, reset, cleanPhone, cleanCode, DEMO, KEY };
   }
   return { createStore };
 });
@@ -2676,6 +2745,31 @@ window.dihadiSelfTest = async function (show) {
     tA('फ़ोटो लगी, ठेकेदार के करार में दिखी, हटाई · photo set, shown on the agreement, removed', sa.setPhoto('w1', tinyJpeg).ok && sa.agreement('l1', 'c1').worker.photo === tinyJpeg && sa.setPhoto('w1', null).ok && !sa.user('w1').photo);
     const SI = window.__dihadi.shiftIntent;
     if (SI) tA('"काम शुरू" हाज़िरी है, "काम ख़त्म 300 मिले" मज़दूरी · check-in phrases vs wage sentences', SI('काम शुरू') === 'start' && SI('kaam khatam ho gaya') === 'end' && SI('site pe aa gaya') === 'start' && SI('काम ख़त्म 300 मिले') === null && SI('आज पप्पू के साथ शटरिंग किया 700 तय था 300 मिला') === null);
+  });
+  // 4c. QA round: off-script answers found in testing
+  const tQ = group('बिना स्क्रिप्ट, और कड़ा · Off-script, harder');
+  tryit(() => {
+    const mk = () => { const m = {}; return { getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = v; } }; };
+    const sq = window.DihadiStore.createStore(mk(), { key: 'selftest-qa', sync: false });
+    const r1 = sq.say('w3', 'आज काम किया');
+    tQ('"आज काम किया" (बिना रकम) पर पूछता है कितना मिला · a note with no amount asks for it', /कितना मिला/.test(r1.hi), r1.hi);
+    const r2 = sq.say('w3', 'रहने दो');
+    tQ('"रहने दो" से खुली एंट्री रद्द · "cancel" drops the open note', /नहीं लिखी/.test(r2.hi) && sq.isIdle('w3'), r2.hi);
+    const r3 = sq.say('w3', 'आज 80 मिले');
+    tQ('900 तय पर "80 मिले" पर पूछता है 80 या 800 · misheard paid amount is checked', /80 मिले या 800/.test(r3.hi), r3.hi);
+    sq.say('w3', 'रहने दो');
+    const P_ = window.__dihadi.parser;
+    tQ('सवा सात सौ = 725, पौने आठ सौ = 775, सवा सौ = 125 · quarter number words', P_.parseWork('सवा सात सौ तय था').agreed === 725 && P_.parseWork('पौने आठ सौ मिले').paid === 775 && P_.parseWork('सवा सौ मिले').paid === 125);
+    tQ('"पप्पू भैया ने 400 दिए" में ठेकेदार पप्पू · contractor found past an honorific', P_.parseWork('पप्पू भैया ने 400 दिए').contractor === 'पप्पू');
+    const CR = window.__dihadi.dialog.classifyReply;
+    tQ('"not correct", "wrong", "वो आया ही नहीं" = असहमति · denials are never read as yes', CR('not correct') === 'disputed' && CR('wrong') === 'disputed' && CR('उस दिन वो आया ही नहीं था') === 'disputed');
+    tQ('"हाँ, कोई दिक्कत नहीं" = सहमति · "no problem" is a yes', CR('हाँ कोई दिक्कत नहीं') === 'verified' && CR('no problem') === 'verified');
+    const bad = mk(); bad.setItem('selftest-broken', '{"v":3,"users":null}');
+    const sb = window.DihadiStore.createStore(bad, { key: 'selftest-broken', sync: false });
+    tQ('ख़राब डेटा पर भी ऐप खुलता है और पुराना डेटा बचाकर रखता है · broken data recovers, old copy kept', !!sb.contractorView('c1') && bad.getItem('selftest-broken-broken') !== null);
+    const full = mk(); const sf = window.DihadiStore.createStore(full, { key: 'selftest-full', sync: false }); full.setItem = () => { throw new Error('QuotaExceededError'); };
+    sf.say('w3', 'आज 900 मिले'); const sv = sf.say('w3', 'हाँ');
+    tQ('फ़ोन भरा हो तो पता चलता है, एंट्री याद रहती है · storage full is reported and nothing is lost in memory', sf.saveProblem() === true && sf.workerView('w3').accounts.some((a) => a.entries.length === 1), sv.hi);
   });
   // 5. tamper-evident record
   const t5 = group('रिकॉर्ड से छेड़छाड़ · Tamper evidence (SHA-256 chain)');
@@ -3297,7 +3391,7 @@ ${u.photo ? '<button class="onb-alt" id="phDel">फ़ोटो हटाएँ 
 <div class="tstats">${[['all', all.length, 'सभी'], ['on', cnt('on'), 'काम पर'], ['done', cnt('done'), 'काम पूरा'], ['none', cnt('none'), 'खबर नहीं']].map(([k, n, l]) => `<button data-crewst="${k}" class="${crewF.st === k ? 'on' : ''} ${k === 'on' ? 'g' : ''}"><b>${n}</b><span>${l}</span></button>`).join('')}</div>
 ${works.length > 1 ? `<div class="tchips">${works.map((k) => `<button data-crewwork="${k}" class="${crewF.work === k ? 'on' : ''}">${h(WORK[k] || k)} · ${all.filter((x) => x.work === k).length}</button>`).join('')}</div>` : ''}
 ${list.map((x) => `<div class="trow">${avatar(x.worker, 46)}<div><b>${h(x.worker.name)}</b><span class="sub2">${h(WORK[x.work] || x.work)}${x.site ? ' · ' + h(x.site) : ''} · ${h(x.worker.code || '')}</span></div>
-<div class="tstate"><span class="tpill ${x.state}">${ST[x.state][0]}</span><span>${x.state === 'on' ? clock(x.shift.start) + ' से' : x.state === 'done' ? `${clock(x.shift.start)}–${clock(x.shift.end)}` : x.owed ? rs(x.owed) + ' बाकी' : ''}</span>${x.state === 'unknown' ? `<a class="tcall" href="tel:${h(x.worker.phone)}">फ़ोन करें</a>` : ''}</div></div>`).join('') || '<p class="small">इस फ़िल्टर में कोई नहीं। · Nobody in this filter.</p>'}
+<div class="tstate"><span class="tpill ${x.state}">${ST[x.state][0]}</span><span>${x.state === 'on' ? clock(x.shift.start) + ' से' : x.state === 'done' ? `${clock(x.shift.start)}–${clock(x.shift.end)}` : x.owed ? rs(x.owed) + ' बाकी' : ''}</span>${x.state === 'unknown' ? `<a class="tcall telchip" href="tel:${h(x.worker.phone)}">फ़ोन करें</a>` : ''}</div></div>`).join('') || '<p class="small">इस फ़िल्टर में कोई नहीं। · Nobody in this filter.</p>'}
 <p class="tnote">हाज़िरी मज़दूर खुद लगाते हैं (बोलकर या दबाकर)। इससे पैसा नहीं जुड़ता; पैसा सिर्फ़ शाम की एंट्री और आपकी पुष्टि से। · Check-ins are the worker's own report and never add wages.</p></div>`;
   }
   function bindTeam(root) {
@@ -3347,7 +3441,7 @@ ${list.map((x) => `<div class="trow">${avatar(x.worker, 46)}<div><b>${h(x.worker
 <section class="hero w"><div class="hero-in"><div class="hero-k">आपका बाकी पैसा · Owed to you</div><div class="hero-v"><span id="wDue">₹0</span><button type="button" class="hero-say" id="heroSay" aria-label="सुनें · Listen">${ICON.spk}</button></div>
 <div class="hero-meta"><span><b id="wDays">0</b> दिन काम</span><span class="hero-code">${h(me.code)}</span><span id="wSeal" class="sealbadge ok">रिकॉर्ड सुरक्षित ✓</span></div></div>${heroArt(0)}${heroAva()}</section>
 <nav class="tabs"><button class="tab" data-t="talk">${tIcon('talk')}बोलिए</button><button class="tab" data-t="hisaab">${tIcon('hisaab')}हिसाब</button><button class="tab" data-t="contractors">${tIcon('people')}ठेकेदार <span class="badge" id="cBadge" hidden></span></button></nav>
-<main class="panel active" id="wTalk"><div id="wShift"></div><div id="wStart"></div><div class="msgs" id="msgs" aria-live="polite"></div></main>
+<main class="panel active" id="wTalk"><div id="wAsk"></div><div id="wShift"></div><div id="wStart"></div><div class="msgs" id="msgs" aria-live="polite"></div></main>
 <main class="panel" id="wHisaab"></main>
 <main class="panel" id="wCon"></main>
 <footer class="dock" id="wDock"><div id="interim" class="interim" hidden></div>
@@ -3412,6 +3506,8 @@ ${list.map((x) => `<div class="trow">${avatar(x.worker, 46)}<div><b>${h(x.worker
     const si = store.isIdle(me.id) ? shiftIntent(text) : null;
     if (si) { doShift(si, null, text, 'voice'); conv = false; micIdle(); return; }
     const r = store.say(me.id, text);
+    if (store.saveProblem()) { r.hi = 'ध्यान दें: फ़ोन की मेमोरी भरी है, यह इस फ़ोन में पक्का सेव नहीं हुआ। ' + (r.hi || ''); r.en = 'Warning: phone storage is full, this is not saved permanently. ' + (r.en || ''); }
+    saveWarn();
     let extra = '';
     if (r.record) extra = `<button class="action primary" data-complain="${h(r.record.contractor)}">शिकायत का रास्ता देखें · What to do</button>`;
     if (r.days != null) extra += `<button class="action primary" data-certbtn="1">काम का प्रमाण पत्र · Certificate</button>`;
@@ -3451,6 +3547,10 @@ ${list.map((x) => `<div class="trow">${avatar(x.worker, 46)}<div><b>${h(x.worker
     const actL = v.links.filter((l) => l.status === 'active'), pendL = v.links.filter((l) => l.status === 'pending');
     const allE = v.accounts.flatMap((a) => a.entries);
     if (setH($('#wShift'), shiftCard())) bindShift($('#wShift'));
+    // things only the worker can answer, shown on the first screen too
+    const pp = v.accounts.map((a) => pendPay(a)).join(''), nd = allE.filter((e) => e.status === 'disputed').length;
+    const askHtml = pp || nd ? `<div class="askcard"><b>आपका जवाब चाहिए · Needs your answer</b>${pp}${nd ? `<button class="onb-alt" data-gohisaab="1">${nd} एंट्री पर ठेकेदार असहमत · हिसाब में देखें</button>` : ''}</div>` : '';
+    if (setH($('#wAsk'), askHtml)) { bindDisputes($('#wAsk')); const g = $('#wAsk').querySelector('[data-gohisaab]'); if (g) g.onclick = () => $('[data-t=hisaab]').click(); }
     if (setH($('#wStart'), startCard([
       { hi: 'खाता बना', en: 'Account created', done: true },
       { hi: 'ठेकेदार जोड़ें और करार करें', en: 'Add your contractor, agree the rate', done: actL.length > 0, note: pendL.length ? 'जवाब का इंतज़ार · waiting' : '', go: 'contractors' },
@@ -3785,7 +3885,7 @@ ${letter}
       + v.sent.map((l) => `<div class="lcard"><h3><span>${h(l.worker.name)}</span><span class="pill worker">जवाब का इंतज़ार</span></h3><div class="small">रेट ${rs(l.rate)} रोज़${l.site ? ' · ' + h(l.site) : ''} · कोड ${h(l.worker.code)}</div></div>`).join('')
       + (v.workers.length ? v.workers.map((w) => `<div class="lcard"><h3><span class="wname">${avatar(w.worker, 36)}${h(w.worker.name)}</span><span class="amt ${w.owed ? '' : 'zero'}">${w.owed ? rs(w.owed) + ' बाकी' : 'हिसाब साफ़'}</span></h3>
 <div class="days"><b>${w.days}</b> दिन काम${w.confirmedDays ? `, <b>${w.confirmedDays}</b> की आपने पुष्टि की` : ''}${w.firstDay ? ` · ${h(D.dateHi(w.firstDay))} से` : ''}</div>
-<div class="small">रेट ${rs(w.link.rate)} रोज़${w.link.terms ? ' · ' + CYC[w.link.terms.cycle] : ''}${w.link.site ? ' · ' + h(w.link.site) : ''} · <a href="tel:${h(w.worker.phone)}">${h(w.worker.phone)}</a>${w.pending ? ` · ${w.pending} पुष्टि बाकी` : ''}${w.disputed ? ` · ${w.disputed} विवाद` : ''}</div>
+<div class="small">रेट ${rs(w.link.rate)} रोज़${w.link.terms ? ' · ' + CYC[w.link.terms.cycle] : ''}${w.link.site ? ' · ' + h(w.link.site) : ''} · <a class="telchip" href="tel:${h(w.worker.phone)}">${ICON.phone || ''}${h(w.worker.phone)}</a>${w.pending ? ` · ${w.pending} पुष्टि बाकी` : ''}${w.disputed ? ` · ${w.disputed} विवाद` : ''}</div>
 <div class="paybox"><div class="vrow"><input class="onb-input" inputmode="numeric" placeholder="₹ दिए · paid" data-payin="${w.worker.id}"><button type="button" class="micsm" data-paymicc="${w.worker.id}" aria-label="रकम बोलें">${MIC}</button><button class="yesb" data-paygo="${w.worker.id}">भुगतान दर्ज</button></div>${w.payments.length ? `<div class="payhist">${w.payments.slice(0, 4).map((p) => `${rs(p.amount)} · ${h(p.atHi)} · ${p.status === 'confirmed' ? 'मज़दूर ने माना ✓' : p.status === 'disputed' ? 'मज़दूर ने कहा नहीं मिला' : 'मज़दूर की पुष्टि बाकी'}`).join('<br>')}</div>` : ''}</div>
 ${w.overdue.amount ? `<div class="late">भुगतान की तारीख़ निकल चुकी: <b>${rs(w.overdue.amount)}</b>, ${w.overdue.days} दिन से (${h(w.overdue.sinceHi)})</div>` : ''}<button class="kbtn" data-karar="${w.link.id}">करार देखें · Agreement</button> <button class="kbtn" data-certify="${w.worker.id}" data-n="${h(w.worker.name)}" data-d="${w.days}">दिन प्रमाणित करें · Certify days</button>
 ${w.entries.slice(0, 8).map((e) => `<div class="entry"><span><b>${h(e.dateHi)}</b>${e.site ? ', ' + h(e.site) : ''}</span>${stampFor(e)}<span class="sub2">तय ${rs(e.agreed)}, दिए ${rs((e.paid || 0) + (e.advance || 0))}, बाकी ${rs(e.due)}</span></div>`).join('')}</div>`).join('')
@@ -3838,7 +3938,14 @@ ${w.entries.slice(0, 8).map((e) => `<div class="entry"><span><b>${h(e.dateHi)}</
   }
 
   // ---------- live sync between the two phones ----------
+  function saveWarn() {
+    let el = document.getElementById('saveWarn');
+    if (store.saveProblem()) {
+      if (!el) { el = document.createElement('div'); el.id = 'saveWarn'; el.className = 'savewarn'; el.setAttribute('role', 'alert'); el.textContent = 'फ़ोन की मेमोरी भरी है: नया हिसाब सेव नहीं हो रहा। कुछ फ़ोटो/वीडियो हटाइए या क्लाउड सिंक चालू कीजिए। · Phone storage full: new records are not being saved.'; document.body.prepend(el); }
+    } else if (el) el.remove();
+  }
   function refresh() {
+    saveWarn();
     if (!me) return;
     if (me.role === 'worker') {
       if (!$('#wDue')) return;
