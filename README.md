@@ -66,7 +66,7 @@ When the contractor says "नहीं, 500 दिए थे", the app reads his
 
 ## System check
 
-Tap **System check** on the login screen or the two-phone screen. It runs 97 tests on the real code, on a scratch copy of the data:
+Tap **System check** on the login screen or the two-phone screen. It runs 99 tests on the real code, on a scratch copy of the data:
 off-script Hindi and English sentences, contractor replies, spoken codes and numbers, end-to-end flows (agreement, entry, confirmation, dispute settlement, payments, fairness score, work certificate, complaint letter, check-in and check-out, ID photo), harder off-script answers (no amount yet, "cancel", misheard amounts, denials that start with yes), broken or full phone storage, two-phone sync and merge, and tamper detection. It also checks the device: speech recognition, a Hindi voice, storage and network.
 
 ## How it was tested

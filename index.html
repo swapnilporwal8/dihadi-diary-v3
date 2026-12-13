@@ -1559,9 +1559,10 @@ function handle(w, text, opts = {}) {
       const c = mentionedContractor(w, it.toks) || knownContractors(w).map((x) => summary(w, x)).sort((a, b) => b.due - a.due)[0]?.contractor;
       if (!c) return R('अभी कोई बकाया दर्ज नहीं है।', 'No dues are recorded yet.');
       const s = summary(w, c);
-      w.state = { mode: 'offer_dispute', contractor: c };
-      return R(`मैं ${c} ठेकेदार का पूरा हिसाब बना देता हूँ: ${s.dueDays} दिन, ${rs(s.due)} रुपये बाकी। बनाऊँ?`,
-        `I'll prepare the full record for ${c}: ${s.dueDays} days, Rs ${rs(s.due)} due. Shall I?`, { buttons: ['हाँ', 'नहीं'] });
+      if (!s.due) return R(`${c} ठेकेदार पर अभी कुछ बाकी दर्ज नहीं है। जिस दिन पैसा कम मिला, वो दिन बोलिए, जैसे: "कल 700 तय था कुछ नहीं मिला"।`, `Nothing is recorded as due from ${c}. Say the day you were short-paid first.`);
+      w.state = { mode: 'idle' };
+      return R(`${c} ठेकेदार पर ${s.dueDays} दिन का ${rs(s.due)} रुपये बाकी है। पहले ऐप से याद दिलाइए; फिर भी न दें तो शिकायत पत्र बनाइए, उसकी PDF लेबर ऑफिस, लेबरलाइन या विधिक सेवा को दे सकते हैं। बोलिए "याद दिलाओ" या "शिकायत पत्र"।`,
+        `${c} owes Rs ${rs(s.due)} for ${s.dueDays} days. First send a reminder from the app; if he still does not pay, make the complaint letter and hand the PDF to the labour office, Labourline or legal aid. Say "remind" or "complaint letter".`, { record: { contractor: c }, remindable: true });
     }
     case 'delete_last': {
       const e = w.entries[w.entries.length - 1];
@@ -2767,6 +2768,11 @@ window.dihadiSelfTest = async function (show) {
     const bad = mk(); bad.setItem('selftest-broken', '{"v":3,"users":null}');
     const sb = window.DihadiStore.createStore(bad, { key: 'selftest-broken', sync: false });
     tQ('ख़राब डेटा पर भी ऐप खुलता है और पुराना डेटा बचाकर रखता है · broken data recovers, old copy kept', !!sb.contractorView('c1') && bad.getItem('selftest-broken-broken') !== null);
+    const sn = window.DihadiStore.createStore(mk(), { key: 'selftest-nonpay', sync: false });
+    const rn = sn.say('w1', 'पप्पू ने पैसे नहीं दिए');
+    tQ('"पप्पू ने पैसे नहीं दिए": बकाया बताकर याद दिलाने और शिकायत पत्र का रास्ता · non-payment by voice gives both next steps', /3,200/.test(rn.hi) && /याद दिला/.test(rn.hi) && /शिकायत पत्र/.test(rn.hi) && rn.record && rn.remindable, rn.hi);
+    const rr = sn.remind('w1', 'पप्पू'), kk = sn.complaint('w1', 'पप्पू');
+    tQ('याद दिलाना ठेकेदार तक पहुँचा और शिकायत पत्र में दर्ज · reminder reaches the contractor and the letter', rr.ok && sn.contractorView('c1').inbox.length >= 0 && kk.reminded.length === 1 && kk.overdue && kk.overdue.amount > 0 && kk.agreement && kk.owed === 3200, `overdue ${kk.overdue && kk.overdue.amount}, owed ${kk.owed}`);
     const full = mk(); const sf = window.DihadiStore.createStore(full, { key: 'selftest-full', sync: false }); full.setItem = () => { throw new Error('QuotaExceededError'); };
     sf.say('w3', 'आज 900 मिले'); const sv = sf.say('w3', 'हाँ');
     tQ('फ़ोन भरा हो तो पता चलता है, एंट्री याद रहती है · storage full is reported and nothing is lost in memory', sf.saveProblem() === true && sf.workerView('w3').accounts.some((a) => a.entries.length === 1), sv.hi);
@@ -3505,14 +3511,25 @@ ${list.map((x) => `<div class="trow">${avatar(x.worker, 46)}<div><b>${h(x.worker
     }
     const si = store.isIdle(me.id) ? shiftIntent(text) : null;
     if (si) { doShift(si, null, text, 'voice'); conv = false; micIdle(); return; }
+    // "yaad dilao" / "shikayat patra": the two steps when wages are not paid, by voice
+    const owedTo = () => { const acc = store.workerView(me.id).accounts.filter((a) => a.owed > 0); const named = acc.find((a) => String(text).includes(a.name)); return named || acc.sort((a, b) => b.owed - a.owed)[0]; };
+    if (store.isIdle(me.id) && !/\d/.test(text) && /(याद\s*दिला|yaad\s*dila|yad\s*dila|remind)/i.test(text)) {
+      const a = owedTo(); const x = a ? store.remind(me.id, a.name) : { hi: 'किसी ठेकेदार पर कुछ बाकी नहीं है।', en: 'Nothing is due.' };
+      bot({ hi: x.hi, en: x.en }); speak(x.hi, null, x.en); conv = false; micIdle(); wRefresh(); return;
+    }
+    if (store.isIdle(me.id) && !/\d/.test(text) && /(शिकायत\s*(पत्र|का\s*पत्र|लिख|बना)|शिकायत\s*करनी|shikayat|complaint\s*letter|make\s*(a\s*)?complaint|file\s*(a\s*)?complaint)/i.test(text)) {
+      const a = owedTo();
+      if (a) { speak(`${a.name} ठेकेदार के लिए शिकायत पत्र खोल रहा हूँ। नीचे PDF बनाइए।`, null, `Opening the complaint letter for ${a.name}.`); conv = false; micIdle(); complaint(a.name); return; }
+    }
     const r = store.say(me.id, text);
     if (store.saveProblem()) { r.hi = 'ध्यान दें: फ़ोन की मेमोरी भरी है, यह इस फ़ोन में पक्का सेव नहीं हुआ। ' + (r.hi || ''); r.en = 'Warning: phone storage is full, this is not saved permanently. ' + (r.en || ''); }
     saveWarn();
     let extra = '';
-    if (r.record) extra = `<button class="action primary" data-complain="${h(r.record.contractor)}">शिकायत का रास्ता देखें · What to do</button>`;
+    if (r.record) extra = `${r.remindable ? `<button class="action" data-remindc="${h(r.record.contractor)}">याद दिलाएँ · Remind</button>` : ''}<button class="action primary" data-complain="${h(r.record.contractor)}">शिकायत पत्र और PDF · Complaint</button>`;
     if (r.days != null) extra += `<button class="action primary" data-certbtn="1">काम का प्रमाण पत्र · Certificate</button>`;
     const el = bot(r, extra);
     const c = el.querySelector('[data-complain]'); if (c) c.onclick = () => complaint(c.dataset.complain);
+    const rmb = el.querySelector('[data-remindc]'); if (rmb) rmb.onclick = () => { const x = store.remind(me.id, rmb.dataset.remindc); bot({ hi: x.hi, en: x.en }); speak(x.hi, null, x.en); if (x.ok) rmb.disabled = true; };
     const cb = el.querySelector('[data-certbtn]'); if (cb) cb.onclick = () => certView(() => worker('talk'));
     wRefresh();
     // hands-free: keep the conversation going while the app still needs an answer
